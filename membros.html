@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#b5122b">
+
+    <title>Área de Membros | UniJ</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="membros.js" defer></script>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <h2>UniJ | Área de Membros</h2>
+        <button id="logoutButton" type="button">Terminar sessão</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section>
+        <h1>Bem-vindo à UniJ</h1>
+        <p id="memberName">A carregar os teus dados...</p>
+    </section>
+
+    <section>
+        <h2>Biblioteca de conteúdos</h2>
+        <p>Acede aos materiais disponibilizados pela UniJ.</p>
+
+        <div id="contentsList">
+            <p>A carregar conteúdos...</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Biblioteca de livros</h2>
+        <p>Consulta os livros e materiais académicos disponíveis.</p>
+
+        <a href="estante.html">Aceder à estante de livros</a>
+    </section>
+
+    <section>
+        <h2>Artigos jurídicos</h2>
+        <p>Consulta os artigos publicados no portal.</p>
+
+        <a href="artigo.html">Aceder aos artigos</a>
+    </section>
+
+</main>
+
+</body>
+</html>
