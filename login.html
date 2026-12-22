@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso dos Membros | UniJ</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js" defer></script>
+  <script src="auth.js" defer></script>
+</head>
+
+<body>
+
+  <main class="auth-container">
+    <section class="auth-box">
+
+      <h1>UniJ</h1>
+      <p>Universo Jurídico</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="loginTab" class="active">
+          Iniciar sessão
+        </button>
+
+        <button type="button" id="registerTab">
+          Criar conta
+        </button>
+      </div>
+
+      <form id="loginForm">
+        <h2>Bem-vindo de volta</h2>
+
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="O teu e-mail"
+          required
+        >
+
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Palavra-passe"
+          required
+        >
+
+        <button type="submit">Entrar</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <h2>Criar conta UniJ</h2>
+
+        <input
+          type="text"
+          id="registerName"
+          placeholder="Nome completo"
+          required
+        >
+
+        <input
+          type="email"
+          id="registerEmail"
+          placeholder="O teu e-mail"
+          required
+        >
+
+        <input
+          type="password"
+          id="registerPassword"
+          placeholder="Palavra-passe (mínimo 6 caracteres)"
+          minlength="6"
+          required
+        >
+
+        <button type="submit">Registar</button>
+      </form>
+
+      <p id="authMessage"></p>
+
+      <a href="index.html">Voltar à página inicial</a>
+
+    </section>
+  </main>
+
+  <script>
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authMessage = document.getElementById('authMessage');
+
+    function mostrarLogin() {
+      loginForm.hidden = false;
+      registerForm.hidden = true;
+      loginTab.classList.add('active');
+      registerTab.classList.remove('active');
+      authMessage.textContent = '';
+    }
+
+    function mostrarRegisto() {
+      loginForm.hidden = true;
+      registerForm.hidden = false;
+      registerTab.classList.add('active');
+      loginTab.classList.remove('active');
+      authMessage.textContent = '';
+    }
+
+    loginTab.addEventListener('click', mostrarLogin);
+    registerTab.addEventListener('click', mostrarRegisto);
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      try {
+        authMessage.textContent = 'A iniciar sessão...';
+
+        await iniciarSessao(
+          document.getElementById('loginEmail').value,
+          document.getElementById('loginPassword').value
+        );
+
+        window.location.href = 'membros.html';
+
+      } catch (error) {
+        authMessage.textContent = error.message;
+      }
+    });
+
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      try {
+        authMessage.textContent = 'A criar conta...';
+
+        const resultado = await registarMembro(
+          document.getElementById('registerName').value,
+          document.getElementById('registerEmail').value,
+          document.getElementById('registerPassword').value
+        );
+
+        if (resultado.session) {
+          authMessage.textContent = 'Conta criada com sucesso!';
+          window.location.href = 'membros.html';
+        } else {
+          authMessage.textContent =
+            'Conta criada! Confirma o teu e-mail para iniciar sessão.';
+        }
+
+      } catch (error) {
+        authMessage.textContent = error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
