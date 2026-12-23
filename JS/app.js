@@ -890,3 +890,29 @@ function initUniJ() {
     loadPublicArticles();
     loadPublicBooks();
 }
+setTimeout(async () => {
+    const client = window.supabaseClient;
+
+    if (!client) {
+        alert("ERRO: O cliente Supabase não foi carregado.");
+        return;
+    }
+
+    const [articles, books] = await Promise.all([
+        client.from("contents")
+            .select("id")
+            .eq("is_published", true),
+
+        client.from("books")
+            .select("id")
+            .eq("is_published", true)
+    ]);
+
+    alert(
+        "TESTE SUPABASE\n\n" +
+        "Artigos: " +
+        (articles.error ? articles.error.message : articles.data.length) +
+        "\n\nLivros: " +
+        (books.error ? books.error.message : books.data.length)
+    );
+}, 3000);
