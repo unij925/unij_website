@@ -572,3 +572,24 @@ a.shelf-back:hover {
         justify-content: center;
     }
 }
+/* AJUSTE DO BOTÃO PARA TELEMÓVEIS */
+
+@media (max-width: 600px) {
+    .shelf-back-container {
+        margin: 15px 0;
+        justify-content: flex-start;
+    }
+
+    a.shelf-back {
+        padding: 7px 11px !important;
+        gap: 7px;
+        font-size: 9px;
+        letter-spacing: .2px;
+        min-height: 34px;
+    }
+
+    a.shelf-back .back-arrow {
+        padding: 3px 6px;
+        font-size: 14px;
+    }
+}
