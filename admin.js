@@ -19,32 +19,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // VERIFICAR SE O UTILIZADOR É ADMINISTRADOR
 
-  async function verifyAdmin() {
-    const { data, error } = await supabaseClient.auth.getUser();
+  
+async function verifyAdmin() {
+  const { data, error } = await supabaseClient.auth.getUser();
 
-    if (error || !data.user) {
-      window.location.href = "./login.html";
-      return false;
-    }
-
-    currentUser = data.user;
-
-    const { data: profile, error: profileError } = await supabaseClient
-      .from("profiles")
-      .select("role")
-      .eq("id", currentUser.id)
-      .single();
-
-    if (profileError || !profile || profile.role !== "admin") {
-      showMessage("Acesso não autorizado. Esta área é exclusiva do administrador.", "error");
-      setTimeout(() => {
-        window.location.href = "./membros.html";
-      }, 2000);
-      return false;
-    }
-
-    return true;
+  if (error || !data.user) {
+    showMessage(
+      "Sessão não encontrada: " + (error?.message || "Utilizador não autenticado."),
+      "error"
+    );
+    return false;
   }
+
+  currentUser = data.user;
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name, role")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (profileError) {
+    showMessage(
+      "Erro ao consultar o perfil: " + profileError.message,
+      "error"
+    );
+    return false;
+  }
+
+  if (!profile) {
+    showMessage(
+      "Perfil não encontrado para: " + currentUser.email,
+      "error"
+    );
+    return false;
+  }
+
+  if (profile.role !== "admin") {
+    showMessage(
+      "Conta: " + currentUser.email +
+      " | Função encontrada: " + profile.role,
+      "error"
+    );
+    return false;
+  }
+
+  showMessage("Administrador reconhecido: " + currentUser.email);
+
+  return true;
+}
+
 
   // CARREGAR LIVROS
 
