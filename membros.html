@@ -8,54 +8,733 @@
 
     <title>Área de Membros | UniJ</title>
 
+    <link rel="icon" href="./image/unij-logo.jpg">
     <link rel="stylesheet" href="./CSS/style.css">
 
+    <style>
+        /* =================================
+           ÁREA DE MEMBROS
+        ================================= */
+
+        .members-welcome {
+            padding: 35px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .members-welcome h1 {
+            margin-bottom: 8px;
+        }
+
+        .members-welcome p {
+            color: #666;
+        }
+
+        .members-section {
+            padding: 45px 0;
+        }
+
+        .members-section + .members-section {
+            border-top: 1px solid #eee;
+        }
+
+        .members-section .section-header {
+            margin-bottom: 25px;
+        }
+
+        .members-section .section-header p {
+            color: #777;
+        }
+
+        .members-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .members-search {
+            width: 100%;
+            max-width: 380px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font: inherit;
+            outline: none;
+        }
+
+        .members-search:focus {
+            border-color: #b5122b;
+        }
+
+        .members-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0 25px;
+        }
+
+        .members-filters button {
+            padding: 8px 13px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            background: #fff;
+            color: #333;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .members-filters button.active,
+        .members-filters button.selected {
+            background: #b5122b;
+            color: #fff;
+            border-color: #b5122b;
+        }
+
+        .members-empty {
+            padding: 30px 15px;
+            text-align: center;
+            color: #777;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* =================================
+           LIVROS
+        ================================= */
+
+        .member-shelf-hero {
+            padding: 25px;
+            margin-bottom: 25px;
+            background: #f8f5f3;
+            border-radius: 10px;
+        }
+
+        .member-shelf-category {
+            margin-bottom: 35px;
+        }
+
+        .member-shelf-category h3 {
+            margin-bottom: 18px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .member-shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .member-book {
+            overflow: hidden;
+            border: 1px solid #eee;
+            border-radius: 9px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,.045);
+        }
+
+        .member-book-cover {
+            height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f2efed;
+            color: #b5122b;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .member-book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-book-info {
+            padding: 17px;
+        }
+
+        .member-book-info h4 {
+            margin: 8px 0;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .member-book-info p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .member-book-category {
+            color: #b5122b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+
+        .member-book-download {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 9px 14px;
+            border-radius: 5px;
+            background: #b5122b;
+            color: #fff;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .member-book-download:hover {
+            background: #800d20;
+            color: #fff;
+        }
+
+        /* =================================
+           ARTIGOS
+        ================================= */
+
+        .member-article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .member-article-card {
+            overflow: hidden;
+            border: 1px solid #eee;
+            border-radius: 9px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,.045);
+        }
+
+        .member-article-art {
+            position: relative;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #b5122b;
+            color: #fff;
+        }
+
+        .member-article-art img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-article-art.has-photo {
+            background: #eee;
+        }
+
+        .member-article-label {
+            position: absolute;
+            z-index: 2;
+            top: 12px;
+            left: 12px;
+            padding: 6px 9px;
+            background: rgba(17,17,20,.85);
+            color: #fff;
+            font-size: 9px;
+            letter-spacing: .5px;
+        }
+
+        .member-article-placeholder {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .member-article-body {
+            padding: 20px;
+        }
+
+        .member-article-meta {
+            color: #b5122b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+
+        .member-article-body h3 {
+            margin: 10px 0;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .member-article-body p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .member-read-more {
+            margin-top: 12px;
+            padding: 9px 15px;
+            border: 0;
+            border-radius: 5px;
+            background: #b5122b;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .member-read-more:hover {
+            background: #800d20;
+        }
+
+        /* =================================
+           JANELA DE LEITURA
+        ================================= */
+
+        .member-article-dialog {
+            width: min(90vw, 720px);
+            max-height: 85vh;
+            padding: 0;
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0,0,0,.25);
+            overflow-y: auto;
+        }
+
+        .member-article-dialog::backdrop {
+            background: rgba(0,0,0,.7);
+        }
+
+        .member-dialog-inner {
+            padding: 25px;
+        }
+
+        .member-dialog-close {
+            display: block;
+            margin-left: auto;
+            margin-bottom: 15px;
+            padding: 8px 13px;
+            border: 0;
+            border-radius: 5px;
+            background: #b5122b;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .member-dialog-inner h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 20px;
+        }
+
+        .member-dialog-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 7px;
+        }
+
+        .member-dialog-content p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .member-dialog-pdf {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 11px 16px;
+            border-radius: 5px;
+            background: #b5122b;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        /* =================================
+           CABEÇALHO E TELEMÓVEL
+        ================================= */
+
+        .members-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .members-header-inner h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        #logoutButton {
+            width: auto;
+            min-height: 36px;
+            padding: 8px 13px;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .members-welcome {
+                padding: 25px 0;
+            }
+
+            .members-section {
+                padding: 30px 0;
+            }
+
+            .members-header-inner h2 {
+                font-size: 15px;
+            }
+
+            #logoutButton {
+                padding: 7px 10px;
+                min-height: 32px;
+                font-size: 11px;
+            }
+
+            .members-toolbar {
+                align-items: stretch;
+            }
+
+            .members-search {
+                max-width: 100%;
+            }
+
+            .member-shelf-grid,
+            .member-article-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .member-article-dialog {
+                width: 94vw;
+                max-height: 90vh;
+            }
+
+            .member-dialog-inner {
+                padding: 18px;
+            }
+        }
+    </style>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js" defer></script>
-    <script src="auth.js" defer></script>
-    <script src="membros.js" defer></script>
+    <script src="./config.js" defer></script>
+    <script src="./auth.js" defer></script>
+    <script src="./membros.js" defer></script>
 </head>
 
 <body>
 
-<header class="site-header">
-    <div class="container">
-        <h2>UniJ | Área de Membros</h2>
-        <button id="logoutButton" type="button">Terminar sessão</button>
-    </div>
-</header>
+    <!-- CABEÇALHO -->
 
-<main class="container">
+    <header class="site-header">
+        <div class="container members-header-inner">
 
-    <section>
-        <h1>Bem-vindo à UniJ</h1>
-        <p id="memberName">A carregar os teus dados...</p>
-    </section>
+            <a href="./index.html" aria-label="Página inicial UniJ">
+                <img
+                    src="./image/unij-logo.jpg"
+                    alt="UniJ"
+                    style="height:48px;width:auto;object-fit:contain;"
+                >
+            </a>
 
-    <section>
-        <h2>Biblioteca de conteúdos</h2>
-        <p>Acede aos materiais disponibilizados pela UniJ.</p>
+            <h2>Área de Membros</h2>
 
-        <div id="contentsList">
-            <p>A carregar conteúdos...</p>
+            <button id="logoutButton" type="button">
+                Terminar sessão
+            </button>
+
         </div>
-    </section>
+    </header>
 
-    <section>
-        <h2>Biblioteca de livros</h2>
-        <p>Consulta os livros e materiais académicos disponíveis.</p>
 
-        <a href="estante/estante.html">Aceder à estante de livros</a>
-    </section>
+    <main>
 
-    <section>
-        <h2>Artigos jurídicos</h2>
-        <p>Consulta os artigos publicados no portal.</p>
+        <!-- BOAS-VINDAS -->
 
-        <a href="art/artigo.html">Aceder aos artigos</a>
-    </section>
+        <section class="members-welcome">
+            <div class="container">
 
-</main>
+                <h1>Bem-vindo à UniJ</h1>
+
+                <p id="memberName">
+                    A carregar os teus dados...
+                </p>
+
+            </div>
+        </section>
+
+
+        <!-- BIBLIOTECA DE ARTIGOS -->
+
+        <section class="members-section" id="memberArticles">
+
+            <div class="container">
+
+                <div class="section-header">
+                    <h2>Biblioteca de Artigos</h2>
+
+                    <p>
+                        Consulta artigos jurídicos, académicos e económicos
+                        publicados pela UniJ.
+                    </p>
+                </div>
+
+                <div class="member-shelf-hero">
+
+                    <div class="members-toolbar">
+
+                        <input
+                            type="search"
+                            id="memberArticleSearch"
+                            class="members-search"
+                            placeholder="Pesquisar artigos..."
+                            aria-label="Pesquisar artigos"
+                        >
+
+                    </div>
+
+                    <div class="members-filters" id="memberArticleFilters">
+
+                        <button type="button" class="selected"
+                            data-member-article-filter="todos">
+                            Todos
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="constitucional">
+                            Constitucional
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="penal">
+                            Penal
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="civil">
+                            Civil
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="academia">
+                            Academia
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="comercial">
+                            Comercial
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="economia">
+                            Economia
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="financas">
+                            Finanças
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="administracao">
+                            Administração
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="trabalho">
+                            Trabalho
+                        </button>
+
+                        <button type="button"
+                            data-member-article-filter="outros">
+                            Outros
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="memberArticleGrid"
+                    class="member-article-grid"
+                >
+                    <p>A carregar artigos...</p>
+                </div>
+
+                <div
+                    id="memberArticleEmpty"
+                    class="members-empty"
+                    hidden
+                >
+                    Ainda não existem artigos publicados.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BIBLIOTECA DE LIVROS -->
+
+        <section class="members-section" id="memberBooks">
+
+            <div class="container">
+
+                <div class="section-header">
+                    <h2>Estante de Livros</h2>
+
+                    <p>
+                        Consulta livros e materiais académicos
+                        disponibilizados pela UniJ.
+                    </p>
+                </div>
+
+                <div class="member-shelf-hero">
+
+                    <div class="members-toolbar">
+
+                        <input
+                            type="search"
+                            id="memberShelfSearch"
+                            class="members-search"
+                            placeholder="Pesquisar livros, autores ou temas..."
+                            aria-label="Pesquisar livros"
+                        >
+
+                    </div>
+
+                    <div class="members-filters" id="memberBookFilters">
+
+                        <button type="button" class="active"
+                            data-member-book-category="todos">
+                            Todos
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="penal">
+                            Penal
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="civil">
+                            Civil
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="constitucional">
+                            Constitucional
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="academico">
+                            Académico
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="economia">
+                            Economia
+                        </button>
+
+                        <button type="button"
+                            data-member-book-category="introducao ao estudo do direito">
+                            Introdução ao Direito
+                        </button>
+
+                    </div>
+
+                    <p id="memberShelfCount">
+                        A carregar livros...
+                    </p>
+
+                </div>
+
+                <div id="memberShelfBooks">
+
+                    <p>A carregar livros...</p>
+
+                </div>
+
+                <div
+                    id="memberShelfEmpty"
+                    class="members-empty"
+                    hidden
+                >
+                    Ainda não existem livros publicados.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JANELA DE LEITURA DOS ARTIGOS -->
+
+    <dialog
+        id="memberArticleDialog"
+        class="member-article-dialog"
+    >
+
+        <div class="member-dialog-inner">
+
+            <button
+                type="button"
+                id="memberDialogClose"
+                class="member-dialog-close"
+            >
+                Fechar ×
+            </button>
+
+            <h2 id="memberDialogTitle">
+                Artigo UniJ
+            </h2>
+
+            <img
+                id="memberDialogImage"
+                class="member-dialog-image"
+                alt=""
+                hidden
+            >
+
+            <div
+                id="memberDialogContent"
+                class="member-dialog-content"
+            ></div>
+
+            <a
+                id="memberDialogPdf"
+                class="member-dialog-pdf"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                hidden
+            >
+                Abrir / descarregar PDF ↓
+            </a>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- RODAPÉ -->
+
+    <footer class="site-footer">
+        <div class="container">
+
+            <p>
+                © <span id="memberYear"></span>
+                UniJ | Universo Jurídico.
+                Todos os direitos reservados.
+            </p>
+
+        </div>
+    </footer>
 
 </body>
 </html>
