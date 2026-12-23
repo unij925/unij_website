@@ -246,18 +246,6 @@ function initUniJ() {
         });
     }
 
-    function getUniqueTitles(cards) {
-        return new Set(
-            cards.map(card =>
-                normalizeText(
-                    card.querySelector("h2, h3, h4")?.textContent ||
-                    card.dataset.title ||
-                    ""
-                )
-            ).filter(Boolean)
-        );
-    }
-
     function createElement(tag, className, text) {
         const element = document.createElement(tag);
 
@@ -360,16 +348,24 @@ function initUniJ() {
             article.content
         ].join(" ");
 
-        const imageUrl = await getSignedUrl(article.image_path);
-
         const art = createElement("div", "article-art");
+        art.style.overflow = "hidden";
+
+        const imageUrl = await getSignedUrl(article.image_path);
 
         if (imageUrl) {
             const image = createElement("img");
+
             image.src = imageUrl;
             image.alt = article.title || "Imagem do artigo";
             image.loading = "lazy";
             image.decoding = "async";
+
+            image.style.width = "100%";
+            image.style.height = "100%";
+            image.style.objectFit = "cover";
+            image.style.objectPosition = "center";
+            image.style.display = "block";
 
             art.appendChild(image);
         } else {
@@ -449,7 +445,7 @@ function initUniJ() {
     }
 
     // ====================================
-    // CARREGAR ARTIGOS DO SUPABASE
+    // CARREGAR OS QUATRO ARTIGOS RECENTES
     // ====================================
 
     async function loadPublicArticles() {
@@ -471,7 +467,7 @@ function initUniJ() {
         });
 
         if (!client) {
-            console.warn("Supabase indisponível. A apresentar artigos antigos.");
+            console.warn("Supabase indisponível.");
 
             staticCards.slice(0, MAX_HOME_ITEMS).forEach(card => {
                 card.dataset.homeVisible = "true";
@@ -487,30 +483,22 @@ function initUniJ() {
                 .from("contents")
                 .select("id,title,description,category,content,file_path,image_path,created_at")
                 .eq("is_published", true)
-                .order("created_at", { ascending: false });
+                .order("created_at", { ascending: false })
+                .limit(MAX_HOME_ITEMS);
 
             if (error) throw error;
 
-            const existingTitles = getUniqueTitles(staticCards);
+            const articles = data || [];
 
-            const uniqueArticles = (data || []).filter(article => {
-                const title = normalizeText(article.title);
-
-                if (!title) return false;
-
-                if (existingTitles.has(title)) return false;
-
-                existingTitles.add(title);
-                return true;
-            });
-
-            const dynamicCards = [];
-
-            for (const article of uniqueArticles.slice(0, MAX_HOME_ITEMS)) {
+            for (const article of articles) {
                 try {
                     const card = await createArticleCard(article);
+
+                    card.dataset.homeVisible = "true";
+                    card.hidden = false;
+
                     articleGrid.appendChild(card);
-                    dynamicCards.push(card);
+
                 } catch (error) {
                     console.error(
                         "Erro ao criar cartão do artigo:",
@@ -519,18 +507,6 @@ function initUniJ() {
                     );
                 }
             }
-
-            dynamicCards.forEach(card => {
-                card.dataset.homeVisible = "true";
-                card.hidden = false;
-            });
-
-            const remaining = MAX_HOME_ITEMS - dynamicCards.length;
-
-            staticCards.slice(0, remaining).forEach(card => {
-                card.dataset.homeVisible = "true";
-                card.hidden = false;
-            });
 
             filterArticles();
 
@@ -725,7 +701,7 @@ function initUniJ() {
         });
 
         if (!client) {
-            console.warn("Supabase indisponível. A apresentar livros antigos.");
+            console.warn("Supabase indisponível.");
 
             staticBooks.slice(0, MAX_HOME_ITEMS).forEach(book => {
                 book.dataset.homeVisible = "true";
@@ -741,30 +717,22 @@ function initUniJ() {
                 .from("books")
                 .select("id,title,author,description,category,file_path,cover_path,created_at")
                 .eq("is_published", true)
-                .order("created_at", { ascending: false });
+                .order("created_at", { ascending: false })
+                .limit(MAX_HOME_ITEMS);
 
             if (error) throw error;
 
-            const existingTitles = getUniqueTitles(staticBooks);
+            const books = data || [];
 
-            const uniqueBooks = (data || []).filter(book => {
-                const title = normalizeText(book.title);
-
-                if (!title) return false;
-
-                if (existingTitles.has(title)) return false;
-
-                existingTitles.add(title);
-                return true;
-            });
-
-            const dynamicBooks = [];
-
-            for (const book of uniqueBooks.slice(0, MAX_HOME_ITEMS)) {
+            for (const book of books) {
                 try {
                     const card = await createBookCard(book);
+
+                    card.dataset.homeVisible = "true";
+                    card.hidden = false;
+
                     bookGrid.appendChild(card);
-                    dynamicBooks.push(card);
+
                 } catch (error) {
                     console.error(
                         "Erro ao criar cartão do livro:",
@@ -773,18 +741,6 @@ function initUniJ() {
                     );
                 }
             }
-
-            dynamicBooks.forEach(book => {
-                book.dataset.homeVisible = "true";
-                book.hidden = false;
-            });
-
-            const remaining = MAX_HOME_ITEMS - dynamicBooks.length;
-
-            staticBooks.slice(0, remaining).forEach(book => {
-                book.dataset.homeVisible = "true";
-                book.hidden = false;
-            });
 
             filterBooks();
 
@@ -890,29 +846,3 @@ function initUniJ() {
     loadPublicArticles();
     loadPublicBooks();
 }
-setTimeout(async () => {
-    const client = window.supabaseClient;
-
-    if (!client) {
-        alert("ERRO: O cliente Supabase não foi carregado.");
-        return;
-    }
-
-    const [articles, books] = await Promise.all([
-        client.from("contents")
-            .select("id")
-            .eq("is_published", true),
-
-        client.from("books")
-            .select("id")
-            .eq("is_published", true)
-    ]);
-
-    alert(
-        "TESTE SUPABASE\n\n" +
-        "Artigos: " +
-        (articles.error ? articles.error.message : articles.data.length) +
-        "\n\nLivros: " +
-        (books.error ? books.error.message : books.data.length)
-    );
-}, 3000);
