@@ -744,3 +744,21 @@ main.container > section h2 {
         padding: 20px;
     }
 }
+@media (max-width: 600px) {
+    #logoutButton {
+        padding: 7px 10px;
+        font-size: 11px;
+        min-height: 34px;
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .site-header h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .site-header .container {
+        gap: 8px;
+    }
+}
