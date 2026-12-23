@@ -335,7 +335,7 @@ function initUniJ() {
     // ====================================
 
     async function createArticleCard(article) {
-        const card = createElement("article", "article-card art-red");
+        const card = createElement("article", "article-card");
 
         card.dataset.dynamic = "true";
         card.dataset.homeVisible = "false";
@@ -369,10 +369,8 @@ function initUniJ() {
 
             art.appendChild(image);
         } else {
-            art.classList.add("art-red");
-            art.appendChild(createElement("span", "", "UNIJ"));
-        }
-
+    art.appendChild(createElement("span", "article-placeholder", "UNIJ"));
+}
         const body = createElement("div", "article-body");
 
         const meta = createElement(
