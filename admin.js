@@ -1,4 +1,3 @@
-
 // =====================================================
 // 1. GESTÃO DE CURSOS
 // =====================================================
@@ -38,14 +37,17 @@ async function loadCourses() {
 
         if (course.cover_path) {
             try {
-                const img = element("img");
-                img.src = await signedUrl(course.cover_path);
-                img.alt = "Capa de " + course.title;
-                img.style.cssText =
-                    "width:90px;height:110px;object-fit:cover;float:left;margin:0 12px 8px 0";
-                info.appendChild(img);
+                const url = await signedUrl(course.cover_path);
+                if (url) {
+                    const img = element("img");
+                    img.src = url;
+                    img.alt = "Capa de " + course.title;
+                    img.style.cssText =
+                        "width:90px;height:110px;object-fit:cover;float:left;margin:0 12px 8px 0";
+                    info.appendChild(img);
+                }
             } catch (e) {
-                console.warn(e);
+                console.warn("Falha ao obter capa do curso:", e);
             }
         }
 
@@ -62,17 +64,13 @@ async function loadCourses() {
         );
 
         actions.append(
-            button("Editar", "admin-button secondary",
-                () => editCourse(course)),
-
+            button("Editar", "admin-button secondary", () => editCourse(course)),
             button(
                 course.is_published ? "Retirar publicação" : "Publicar",
                 "admin-button",
                 () => toggleCourse(course)
             ),
-
-            button("Eliminar", "admin-button danger",
-                () => deleteCourse(course))
+            button("Eliminar", "admin-button danger", () => deleteCourse(course))
         );
 
         item.append(info, actions);
@@ -89,7 +87,6 @@ function editCourse(course) {
     $("courseSyllabus").value = course.syllabus || "";
     $("courseDuration").value = course.duration || "";
     $("coursePrice").value = course.price ?? "";
-
     $("courseCover").value = "";
 
     saveCourseButton.textContent = "Guardar alterações";
@@ -125,24 +122,22 @@ courseForm.addEventListener("submit", async ev => {
         return;
     }
 
+    const previousCoverPath = editingCourse?.cover_path || null;
+    const isEditing = Boolean(editingCourse);
+
     saveCourseButton.disabled = true;
     saveCourseButton.textContent = "A guardar curso...";
 
     let newCoverPath = null;
 
     try {
-        let coverPath = editingCourse?.cover_path || null;
+        let coverPath = previousCoverPath;
 
         if (cover) {
             const imageError = validateImage(cover);
             if (imageError) throw new Error(imageError);
 
-            newCoverPath = await upload(
-                cover,
-                "covers/courses",
-                cover.type
-            );
-
+            newCoverPath = await upload(cover, "covers/courses", cover.type);
             coverPath = newCoverPath;
         }
 
@@ -157,7 +152,7 @@ courseForm.addEventListener("submit", async ev => {
             created_by: user.id
         };
 
-        const result = editingCourse
+        const result = isEditing
             ? await supabaseClient
                 .from("courses")
                 .update(payload)
@@ -171,40 +166,30 @@ courseForm.addEventListener("submit", async ev => {
 
         if (result.error) throw result.error;
 
-        if (cover && editingCourse?.cover_path) {
-            await removeFile(editingCourse.cover_path)
-                .catch(console.warn);
+        if (newCoverPath && previousCoverPath && previousCoverPath !== newCoverPath) {
+            await removeFile(previousCoverPath).catch(console.warn);
         }
 
         resetCourseForm();
-
         msg("Curso guardado com sucesso.");
         await loadCourses();
-
     } catch (e) {
         if (newCoverPath) {
             await removeFile(newCoverPath).catch(() => {});
         }
-
         msg("Erro ao guardar curso: " + e.message, "error");
-
     } finally {
         saveCourseButton.disabled = false;
-
-        if (!editingCourse) {
-            saveCourseButton.textContent = "Guardar curso";
-        } else {
-            saveCourseButton.textContent = "Guardar alterações";
-        }
+        saveCourseButton.textContent = editingCourse
+            ? "Guardar alterações"
+            : "Guardar curso";
     }
 });
 
 async function toggleCourse(course) {
     const { error } = await supabaseClient
         .from("courses")
-        .update({
-            is_published: !course.is_published
-        })
+        .update({ is_published: !course.is_published })
         .eq("id", course.id);
 
     if (error) {
@@ -217,7 +202,6 @@ async function toggleCourse(course) {
             ? "Publicação do curso retirada."
             : "Curso publicado."
     );
-
     await loadCourses();
 }
 
@@ -235,6 +219,10 @@ async function deleteCourse(course) {
     if (error) {
         msg("Erro ao eliminar curso: " + error.message, "error");
         return;
+    }
+
+    if (editingCourse?.id === course.id) {
+        resetCourseForm();
     }
 
     if (course.cover_path) {
@@ -299,9 +287,7 @@ async function loadPaymentSettings() {
         );
 
         actions.append(
-            button("Editar", "admin-button secondary",
-                () => editPaymentSetting(p)),
-
+            button("Editar", "admin-button secondary", () => editPaymentSetting(p)),
             button(
                 p.is_active ? "Desactivar" : "Activar",
                 "admin-button",
@@ -322,10 +308,9 @@ function editPaymentSetting(p) {
     $("paymentAccount").value = p.account_number || "";
     $("paymentPhone").value = p.phone_number || "";
     $("paymentInstructions").value = p.instructions || "";
-    $("paymentActive").checked = p.is_active;
+    $("paymentActive").checked = Boolean(p.is_active);
 
     paymentSettingsForm.dataset.editing = p.id;
-
     $("savePaymentButton").textContent = "Guardar alterações";
 
     $("pagamentos").scrollIntoView({ behavior: "smooth" });
@@ -353,7 +338,7 @@ paymentSettingsForm.addEventListener("submit", async ev => {
         !payload.iban &&
         !payload.account_number
     ) {
-        msg("Indica o IBAN ou o número da conta.", "error");
+        msg("Indique o IBAN ou o número da conta.", "error");
         return;
     }
 
@@ -361,7 +346,7 @@ paymentSettingsForm.addEventListener("submit", async ev => {
         payload.method === "multicaixa_express" &&
         !payload.phone_number
     ) {
-        msg("Indica o número do Multicaixa Express.", "error");
+        msg("Indique o número do Multicaixa Express.", "error");
         return;
     }
 
@@ -381,16 +366,12 @@ paymentSettingsForm.addEventListener("submit", async ev => {
 
         paymentSettingsForm.reset();
         delete paymentSettingsForm.dataset.editing;
-
-        $("savePaymentButton").textContent =
-            "Guardar método de pagamento";
+        $("savePaymentButton").textContent = "Guardar método de pagamento";
 
         msg("Método de pagamento guardado.");
         await loadPaymentSettings();
-
     } catch (e) {
         msg("Erro ao guardar método: " + e.message, "error");
-
     } finally {
         $("savePaymentButton").disabled = false;
     }
@@ -418,13 +399,24 @@ async function togglePaymentSetting(p) {
 
 const enrollmentList = $("enrollmentList");
 
+function pickEnrollmentPayment(payments, enrollmentId) {
+    const matches = (payments || []).filter(p => p.enrollment_id === enrollmentId);
+    if (!matches.length) return null;
+    return matches.find(p => p.status === "pending") || matches[0];
+}
+
 async function loadEnrollments() {
     enrollmentList.textContent = "A carregar inscrições...";
 
-    const { data: enrollments, error } = await supabaseClient
-        .from("enrollments")
-        .select("*")
-        .order("created_at", { ascending: false });
+    const [
+        { data: enrollments, error },
+        { data: courses, error: courseError },
+        { data: payments, error: paymentError }
+    ] = await Promise.all([
+        supabaseClient.from("enrollments").select("*").order("created_at", { ascending: false }),
+        supabaseClient.from("courses").select("id,title"),
+        supabaseClient.from("payments").select("*").order("created_at", { ascending: false })
+    ]);
 
     if (error) {
         enrollmentList.textContent = error.message;
@@ -432,28 +424,17 @@ async function loadEnrollments() {
         return;
     }
 
-    const { data: courses, error: courseError } = await supabaseClient
-        .from("courses")
-        .select("id,title");
-
     if (courseError) {
         msg("Erro ao consultar cursos: " + courseError.message, "error");
         return;
     }
-
-    const { data: payments, error: paymentError } = await supabaseClient
-        .from("payments")
-        .select("*")
-        .order("created_at", { ascending: false });
 
     if (paymentError) {
         msg("Erro ao consultar pagamentos: " + paymentError.message, "error");
         return;
     }
 
-    const courseMap = new Map(
-        (courses || []).map(c => [c.id, c.title])
-    );
+    const courseMap = new Map((courses || []).map(c => [c.id, c.title]));
 
     enrollmentList.replaceChildren();
 
@@ -467,59 +448,45 @@ async function loadEnrollments() {
         const info = element("div");
         const actions = element("div", "admin-actions");
 
-        const payment = (payments || []).find(
-            p => p.enrollment_id === enrollment.id
-        );
+        const payment = pickEnrollmentPayment(payments, enrollment.id);
 
         info.append(
-            element(
-                "h3", "",
-                courseMap.get(enrollment.course_id) || "Curso"
-            ),
+            element("h3", "", courseMap.get(enrollment.course_id) || "Curso"),
             element("p", "", "Membro: " + enrollment.user_id),
             element("p", "", "Estado da inscrição: " + enrollment.status),
             element(
                 "p", "",
                 payment
-                    ? "Pagamento: " + payment.status +
-                      " | " + payment.amount + " Kz"
+                    ? "Pagamento: " + payment.status + " | " + payment.amount + " Kz"
                     : "Sem pagamento registado"
             )
         );
 
         if (payment) {
-            info.append(
-                element("p", "", "Método: " + payment.method)
-            );
+            info.append(element("p", "", "Método: " + payment.method));
         }
 
         if (payment?.admin_note) {
-            info.append(
-                element("p", "", "Observação: " + payment.admin_note)
-            );
+            info.append(element("p", "", "Observação: " + payment.admin_note));
         }
 
         if (payment?.proof_path) {
             actions.append(
-                button("Ver comprovativo", "admin-button secondary",
-                    async () => {
-                        try {
-                            const url = await signedUrl(payment.proof_path);
-                            window.open(url, "_blank", "noopener");
-                        } catch (e) {
-                            msg("Erro ao abrir comprovativo: " + e.message, "error");
-                        }
-                    })
+                button("Ver comprovativo", "admin-button secondary", async () => {
+                    try {
+                        const url = await signedUrl(payment.proof_path);
+                        window.open(url, "_blank", "noopener");
+                    } catch (e) {
+                        msg("Erro ao abrir comprovativo: " + e.message, "error");
+                    }
+                })
             );
         }
 
         if (payment?.status === "pending") {
             actions.append(
-                button("Aprovar pagamento", "admin-button",
-                    () => approvePayment(payment, enrollment)),
-
-                button("Rejeitar pagamento", "admin-button danger",
-                    () => rejectPayment(payment))
+                button("Aprovar pagamento", "admin-button", () => approvePayment(payment, enrollment)),
+                button("Rejeitar pagamento", "admin-button danger", () => rejectPayment(payment))
             );
         }
 
@@ -529,11 +496,10 @@ async function loadEnrollments() {
 }
 
 async function approvePayment(payment, enrollment) {
-    if (!confirm("Confirmas que recebeste este pagamento?")) return;
+    if (!confirm("Confirma que recebeu este pagamento?")) return;
 
     try {
-        // Registar aprovação do pagamento.
-        const { error: paymentError } = await supabaseClient
+        const { data: updatedPayment, error: paymentError } = await supabaseClient
             .from("payments")
             .update({
                 status: "approved",
@@ -541,11 +507,17 @@ async function approvePayment(payment, enrollment) {
                 validated_at: new Date().toISOString()
             })
             .eq("id", payment.id)
-            .eq("status", "pending");
+            .eq("status", "pending")
+            .select("id")
+            .maybeSingle();
 
         if (paymentError) throw paymentError;
+        if (!updatedPayment) {
+            msg("Este pagamento já não está pendente.", "info");
+            await loadEnrollments();
+            return;
+        }
 
-        // Actualizar o estado da inscrição.
         const { error: enrollmentError } = await supabaseClient
             .from("enrollments")
             .update({ status: "approved" })
@@ -553,7 +525,6 @@ async function approvePayment(payment, enrollment) {
 
         if (enrollmentError) throw enrollmentError;
 
-        // Conceder acesso ao curso.
         const { error: accessError } = await supabaseClient
             .from("course_access")
             .upsert({
@@ -568,39 +539,47 @@ async function approvePayment(payment, enrollment) {
         if (accessError) throw accessError;
 
         msg("Pagamento aprovado e acesso ao curso concedido.");
-
-        await Promise.all([
-            loadEnrollments(),
-            loadMembers()
-        ]);
-
+        await Promise.all([loadEnrollments(), loadMembers()]);
     } catch (e) {
         msg(
             "Erro ao concluir aprovação: " + e.message +
-            ". Verifica os registos antes de repetir a operação.",
+            ". Confirme o estado do pagamento e do acesso antes de repetir.",
             "error"
         );
     }
 }
 
 async function rejectPayment(payment) {
-    const note = prompt("Indica o motivo da rejeição:");
-
+    const note = prompt("Indique o motivo da rejeição:");
     if (note === null) return;
 
-    const { error } = await supabaseClient
+    const trimmedNote = note.trim();
+    if (!trimmedNote) {
+        msg("Indique um motivo válido para rejeitar o pagamento.", "error");
+        return;
+    }
+
+    const { data: updated, error } = await supabaseClient
         .from("payments")
         .update({
             status: "rejected",
-            admin_note: note,
+            admin_note: trimmedNote,
             validated_by: user.id,
             validated_at: new Date().toISOString()
         })
         .eq("id", payment.id)
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
 
     if (error) {
         msg("Erro ao rejeitar pagamento: " + error.message, "error");
+        return;
+    }
+
+    if (!updated) {
+        msg("Este pagamento já não está pendente.", "info");
+        await loadEnrollments();
         return;
     }
 
@@ -618,10 +597,15 @@ const memberList = $("memberList");
 async function loadMembers() {
     memberList.textContent = "A carregar membros...";
 
-    const { data: members, error } = await supabaseClient
-        .from("profiles")
-        .select("id,full_name,role")
-        .order("full_name");
+    const [
+        { data: members, error },
+        { data: accesses, error: accessError },
+        { data: courses, error: coursesError }
+    ] = await Promise.all([
+        supabaseClient.from("profiles").select("id,full_name,role").order("full_name"),
+        supabaseClient.from("course_access").select("*"),
+        supabaseClient.from("courses").select("id,title")
+    ]);
 
     if (error) {
         memberList.textContent = error.message;
@@ -629,28 +613,17 @@ async function loadMembers() {
         return;
     }
 
-    const { data: accesses, error: accessError } = await supabaseClient
-        .from("course_access")
-        .select("*");
-
     if (accessError) {
         memberList.textContent = accessError.message;
         return;
     }
-
-    const { data: courses, error: coursesError } = await supabaseClient
-        .from("courses")
-        .select("id,title");
 
     if (coursesError) {
         msg("Erro ao consultar cursos: " + coursesError.message, "error");
         return;
     }
 
-    const courseMap = new Map(
-        (courses || []).map(c => [c.id, c.title])
-    );
-
+    const courseMap = new Map((courses || []).map(c => [c.id, c.title]));
     memberList.replaceChildren();
 
     for (const member of members || []) {
@@ -660,9 +633,7 @@ async function loadMembers() {
         const info = element("div");
         const actions = element("div", "admin-actions");
 
-        const memberAccess = (accesses || []).filter(
-            a => a.user_id === member.id
-        );
+        const memberAccess = (accesses || []).filter(a => a.user_id === member.id);
 
         info.append(
             element("h3", "", member.full_name || "Membro"),
@@ -672,30 +643,24 @@ async function loadMembers() {
 
         for (const access of memberAccess) {
             info.append(
-                element(
-                    "p",
-                    "admin-status",
-                    courseMap.get(access.course_id) || "Curso"
-                )
+                element("p", "admin-status", courseMap.get(access.course_id) || "Curso")
             );
 
             actions.append(
                 button("Revogar acesso", "admin-button danger", async () => {
-                    if (!confirm("Revogar o acesso deste membro ao curso?")) {
-                        return;
-                    }
+                    if (!confirm("Revogar o acesso deste membro ao curso?")) return;
 
-                    const { error } = await supabaseClient
+                    const { error: revokeError } = await supabaseClient
                         .from("course_access")
                         .delete()
                         .eq("id", access.id);
 
-                    if (error) {
-                        msg("Erro ao revogar acesso: " + error.message, "error");
+                    if (revokeError) {
+                        msg("Erro ao revogar acesso: " + revokeError.message, "error");
                         return;
                     }
 
-                    msg("Acesso revogado.");
+                    msg("Acesso revogado. Verifique a inscrição se precisar de alterar o estado.");
                     await loadMembers();
                 })
             );
