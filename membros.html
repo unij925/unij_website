@@ -418,6 +418,31 @@
                 padding: 18px;
             }
         }
+        .members-home-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    border: 1px solid #b5122b;
+    border-radius: 5px;
+    color: #b5122b;
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.members-home-link:hover {
+    background: #b5122b;
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .members-home-link {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+                }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
