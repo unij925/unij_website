@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-AO">
 <head>
@@ -9,8 +10,222 @@
   <title>UniJ | Universo Jurídico</title>
   <link rel="icon" href="/assets/unij-logo.jpg">
   <link rel="stylesheet" href="./CSS/style.css">
+
+  <style>
+    /* CURSOS DA ACADEMIA UNIJ */
+    .academy-courses {
+      margin-top: 65px;
+      width: 100%;
+    }
+
+    .academy-courses-heading {
+      margin-bottom: 28px;
+    }
+
+    .academy-courses-heading h2 {
+      margin-bottom: 10px;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+
+    .course-card {
+      background: #fff;
+      border: 1px solid #e9e9e9;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 22px rgba(0,0,0,.05);
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .course-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px rgba(0,0,0,.10);
+    }
+
+    .course-cover {
+      width: 100%;
+      height: 190px;
+      background: #171719;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .course-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .course-cover-placeholder {
+      color: #fff;
+      font-size: 38px;
+    }
+
+    .course-card-content {
+      padding: 22px;
+    }
+
+    .course-card-content h3 {
+      font-size: 19px;
+      margin: 8px 0 12px;
+    }
+
+    .course-card-content p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #666;
+    }
+
+    .course-duration {
+      font-size: 13px;
+      color: #777;
+      margin: 12px 0;
+    }
+
+    .course-price {
+      color: #b5122b;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 15px 0;
+    }
+
+    .course-details-button {
+      display: inline-block;
+      width: 100%;
+      border: 0;
+      border-radius: 5px;
+      padding: 13px 18px;
+      background: #b5122b;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .course-details-button:hover {
+      background: #800d20;
+    }
+
+    .courses-message {
+      padding: 22px;
+      text-align: center;
+      color: #777;
+      background: #f8f8f8;
+      border-radius: 8px;
+      grid-column: 1 / -1;
+    }
+
+    /* JANELA DE DETALHES DO CURSO */
+    .course-dialog {
+      width: min(600px, calc(100% - 30px));
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 0;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 20px 70px rgba(0,0,0,.25);
+    }
+
+    .course-dialog::backdrop {
+      background: rgba(0,0,0,.72);
+    }
+
+    .course-dialog-close {
+      position: sticky;
+      float: right;
+      top: 0;
+      border: 0;
+      background: #f2f2f2;
+      color: #222;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .course-dialog h2 {
+      margin: 20px 0 15px;
+      color: #171719;
+    }
+
+    .course-dialog-cover {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .course-dialog-description {
+      line-height: 1.8;
+      color: #555;
+      white-space: pre-wrap;
+    }
+
+    .course-dialog-syllabus {
+      margin: 20px 0;
+      padding: 18px;
+      background: #f7f7f7;
+      border-radius: 8px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .course-dialog-price {
+      font-size: 21px;
+      color: #b5122b;
+      font-weight: 700;
+      margin: 18px 0;
+    }
+
+    .course-enroll-button {
+      width: 100%;
+      border: 0;
+      border-radius: 5px;
+      padding: 15px;
+      background: #b5122b;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .course-enroll-button:hover {
+      background: #800d20;
+    }
+
+    .course-enroll-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .course-enroll-feedback {
+      margin-top: 15px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @media(max-width:600px) {
+      .course-dialog {
+        padding: 22px;
+      }
+
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
   <div class="topline">
     <div class="container topline-inner">
       <span>Conhecimento jurídico ao alcance de todos.</span>
@@ -28,7 +243,11 @@
         <img src="./image/unij-logo.jpg" alt="Logótipo UniJ — Universo Jurídico">
         <span class="brand-copy"><strong>Uni<span>J</span></strong><small>UNIVERSO JURÍDICO</small></span>
       </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
       <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
         <a href="#inicio" class="nav-link active">Início</a>
         <a href="#artigos" class="nav-link">Artigos</a>
@@ -43,6 +262,7 @@
   </header>
 
   <main>
+
     <section class="hero" id="inicio">
       <div class="hero-pattern"></div>
       <div class="container hero-grid">
@@ -54,8 +274,12 @@
             <a class="button button-red" href="./art/artigo.html">Explorar artigos <span>→</span></a>
             <a class="button button-outline" href="#sobre">Conhecer a UniJ</a>
           </div>
-          <div class="hero-note"><span class="note-mark">👨🏿‍⚖️</span><span><strong>Universo Jurídico</strong><small>Aprender Direito. Compreender a sociedade.</small></span></div>
+          <div class="hero-note">
+            <span class="note-mark">👨🏿‍⚖️</span>
+            <span><strong>Universo Jurídico</strong><small>Aprender Direito. Compreender a sociedade.</small></span>
+          </div>
         </div>
+
         <div class="hero-visual">
           <div class="hero-logo-frame">
             <img src="./image/j.png" alt="Logótipo oficial UniJ">
@@ -67,7 +291,14 @@
           <div class="hero-caption"><span class="caption-line"></span><span>Jurista Júlio V. S. Canguli</span></div>
         </div>
       </div>
-      <div class="hero-bottom"><div class="container hero-bottom-inner"><span>ANGOLA</span><span class="bottom-rule"></span><span>INFORMAÇÃO JURÍDICA E ACADÉMICA</span><span class="bottom-symbol">§</span></div></div>
+
+      <div class="hero-bottom">
+        <div class="container hero-bottom-inner">
+          <span>ANGOLA</span><span class="bottom-rule"></span>
+          <span>INFORMAÇÃO JURÍDICA E ACADÉMICA</span>
+          <span class="bottom-symbol">§</span>
+        </div>
+      </div>
     </section>
 
     <section class="quick-strip" aria-label="Áreas do portal">
@@ -106,6 +337,7 @@
         </div>
 
         <div class="article-grid" id="articleGrid">
+
           <article class="article-card featured" data-category="constitucional" data-search="constituição direitos fundamentais cidadania angola">
             <div class="article-art art-red">
               <span class="art-label">DIREITO CONSTITUCIONAL</span>
@@ -189,6 +421,7 @@
               <button class="read-more" data-article="contratos">Ler resumo <span>→</span></button>
             </div>
           </article>
+
         </div>
 
         <div class="no-results" id="noResults" hidden>Não encontrámos artigos com esses termos. Experimente outra pesquisa.</div>
@@ -197,9 +430,7 @@
 
       <div class="library-more1">
         <p>Procura mais artigos? Explore a colecção completa da UniJ.</p>
-        <a href="./art/artigo.html" class="button button-red">
-          Ver todos os artigos <span>→</span>
-        </a>
+        <a href="./art/artigo.html" class="button button-red">Ver todos os artigos <span>→</span></a>
       </div>
     </section>
 
@@ -208,10 +439,7 @@
       <div class="container">
         <div class="section-heading">
           <div>
-            <div class="eyebrow">
-              <span class="eyebrow-line"></span>
-              CONHECIMENTO AO SEU ALCANCE
-            </div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> CONHECIMENTO AO SEU ALCANCE</div>
             <h2>Biblioteca Digital <em>UniJ.</em></h2>
             <p>Consulte livros, códigos, legislação e materiais de estudo jurídico, organizados por áreas do Direito.</p>
           </div>
@@ -230,6 +458,7 @@
         </div>
 
         <div class="book-grid" id="bookGrid">
+
           <article class="book-card" data-category="penal" data-search="direito penal código penal legislação angolana">
             <div class="book-cover cover-penal">
               <span>UNIJ · BIBLIOTECA JURÍDICA</span>
@@ -375,14 +604,10 @@
 
         <div class="library-more">
           <p>Procura mais obras? Explore a colecção completa da UniJ.</p>
-          <a href="./estante/estante.html" class="button button-red">
-            IR PARA A ESTANTE DE LIVROS <span>→</span>
-          </a>
+          <a href="./estante/estante.html" class="button button-red">IR PARA A ESTANTE DE LIVROS <span>→</span></a>
         </div>
 
-        <p class="library-note">
-          Os materiais disponibilizados destinam-se ao estudo e à investigação. Respeite os direitos de autor.
-        </p>
+        <p class="library-note">Os materiais disponibilizados destinam-se ao estudo e à investigação. Respeite os direitos de autor.</p>
       </div>
     </section>
     <!-- FIM DA BIBLIOTECA DIGITAL UNIJ -->
@@ -438,29 +663,74 @@
       </div>
     </section>
 
+    <!-- ACADEMIA UNIJ -->
     <section class="section academy-section" id="academia">
-      <div class="container academy-grid">
-        <div class="academy-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> UNIVERSO ACADÉMICO</div>
-          <h2>Aprender. Investigar. <em>Evoluir.</em></h2>
-          <p>Um espaço para estudantes de Direito que procuram aprofundar matérias, organizar ideias e transformar curiosidade em conhecimento.</p>
-          <ul class="check-list">
-            <li><span>✓</span> Guias de estudo e explicações jurídicas</li>
-            <li><span>✓</span> Apoio na metodologia de investigação</li>
-            <li><span>✓</span> Casos práticos e reflexão crítica</li>
-            <li><span>✓</span> Conteúdos orientados para o contexto angolano</li>
-          </ul>
-          <a class="button button-red" href="https://wa.me/244925039977?text=Ol%C3%A1%2C%20UniJ.%20Quero%20saber%20mais%20sobre%20os%20recursos%20acad%C3%A9micos." target="_blank" rel="noopener">Quero saber mais <span>→</span></a>
+      <div class="container">
+
+        <div class="academy-grid">
+          <div class="academy-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> UNIVERSO ACADÉMICO</div>
+            <h2>Aprender. Investigar. <em>Evoluir.</em></h2>
+            <p>Um espaço para estudantes de Direito que procuram aprofundar matérias, organizar ideias e transformar curiosidade em conhecimento.</p>
+
+            <ul class="check-list">
+              <li><span>✓</span> Guias de estudo e explicações jurídicas</li>
+              <li><span>✓</span> Apoio na metodologia de investigação</li>
+              <li><span>✓</span> Casos práticos e reflexão crítica</li>
+              <li><span>✓</span> Conteúdos orientados para o contexto angolano</li>
+            </ul>
+
+            <a class="button button-red" href="https://wa.me/244925039977?text=Ol%C3%A1%2C%20UniJ.%20Quero%20saber%20mais%20sobre%20os%20recursos%20acad%C3%A9micos." target="_blank" rel="noopener">Quero saber mais <span>→</span></a>
+          </div>
+
+          <div class="academy-panel">
+            <div class="panel-top"><span>UNIJ / CADERNO DE ESTUDO</span><span>01—06</span></div>
+            <div class="panel-emblem">⚖</div>
+            <div class="panel-title">O conhecimento<br>é uma ferramenta.</div>
+            <div class="panel-bottom"><span>ESTUDO CONTÍNUO</span><span class="panel-rule"></span><span>ANGOLA</span></div>
+          </div>
         </div>
 
-        <div class="academy-panel">
-          <div class="panel-top"><span>UNIJ / CADERNO DE ESTUDO</span><span>01—06</span></div>
-          <div class="panel-emblem">⚖</div>
-          <div class="panel-title">O conhecimento<br>é uma ferramenta.</div>
-          <div class="panel-bottom"><span>ESTUDO CONTÍNUO</span><span class="panel-rule"></span><span>ANGOLA</span></div>
+        <!-- CURSOS PUBLICADOS PELO ADMINISTRADOR -->
+        <div class="academy-courses">
+          <div class="academy-courses-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> FORMAÇÃO UNIJ</div>
+            <h2>Cursos disponíveis na <em>Academia.</em></h2>
+            <p>Conheça os cursos disponíveis, consulte os conteúdos e faça a sua inscrição.</p>
+          </div>
+
+          <div class="course-grid" id="courseGrid" aria-live="polite">
+            <div class="courses-message">A carregar os cursos da Academia...</div>
+          </div>
         </div>
+
       </div>
     </section>
+
+    <!-- JANELA DE DETALHES E INSCRIÇÃO -->
+    <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseDialogTitle">
+      <button type="button" class="course-dialog-close" id="courseDialogClose" aria-label="Fechar">×</button>
+
+      <div class="eyebrow"><span class="eyebrow-line"></span> ACADEMIA UNIJ</div>
+
+      <img id="courseDialogCover" class="course-dialog-cover" alt="" hidden>
+
+      <h2 id="courseDialogTitle">Detalhes do curso</h2>
+
+      <p id="courseDialogDuration"></p>
+
+      <p class="course-dialog-price" id="courseDialogPrice"></p>
+
+      <div class="course-dialog-description" id="courseDialogDescription"></div>
+
+      <div class="course-dialog-syllabus" id="courseDialogSyllabus" hidden></div>
+
+      <button type="button" class="course-enroll-button" id="courseEnrollButton">
+        Inscrever-me neste curso
+      </button>
+
+      <p class="course-enroll-feedback" id="courseEnrollFeedback" role="status" aria-live="polite"></p>
+    </dialog>
 
     <section class="section about-section" id="sobre">
       <div class="container about-grid">
@@ -474,6 +744,7 @@
           <h2>O universo do Direito, explicado de forma <em>clara.</em></h2>
           <p>A UniJ — Universo Jurídico — é uma iniciativa de divulgação jurídica e académica dedicada a tornar o conhecimento mais acessível, estimular o pensamento crítico e promover o interesse pelo Direito Angolano.</p>
           <p>Valorizamos a clareza, o rigor das fontes, a responsabilidade na partilha de informação e o diálogo entre estudantes, profissionais e cidadãos.</p>
+
           <div class="values-row">
             <div><strong>01</strong><span>Clareza</span></div>
             <div><strong>02</strong><span>Rigor</span></div>
@@ -520,6 +791,7 @@
               <label for="email">E-mail</label>
               <input id="email" name="email" type="email" required maxlength="160" placeholder="nome@exemplo.com">
             </div>
+
             <div>
               <label for="subject">Assunto</label>
               <select id="subject" name="subject">
@@ -541,6 +813,7 @@
         </form>
       </div>
     </section>
+
   </main>
 
   <footer class="site-footer">
@@ -549,12 +822,14 @@
         <img src="./image/unij-logo.jpg" alt="">
         <span class="brand-copy"><strong>Uni<span>J</span></strong><small>UNIVERSO JURÍDICO</small></span>
       </a>
+
       <p>Conhecimento jurídico para uma cidadania mais consciente.</p>
+
       <a class="back-top" href="#inicio">Voltar ao topo ↑</a>
-      <a class="back-top" href="./admin.html">
-  Área de gestão ⚙
-      </a>
+
+      <a class="back-top" href="./admin.html">Área de gestão ⚙</a>
     </div>
+
     <div class="container footer-bottom">
       <span>© <span id="year"></span> UniJ — Universo Jurídico. Todos os direitos reservados.</span>
       <span>Feito com compromisso com o conhecimento.</span>
@@ -582,5 +857,6 @@
 
   <!-- JAVASCRIPT PRINCIPAL DA UNIJ -->
   <script src="./JS/app.js?v=20261223"></script>
+
 </body>
 </html>
