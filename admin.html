@@ -44,6 +44,53 @@ body{background:#f4f4f4}.admin-container{width:min(100% - 30px,1100px);margin:35
 <a href="#membros">Membros</a>
 <a href="./index.html">Voltar ao portal</a>
   <!-- GESTÃO DE CURSOS -->
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b5122b">
+<meta name="description" content="Painel de administração da UniJ.">
+<title>Administração | UniJ</title>
+<link rel="stylesheet" href="./CSS/style.css">
+<style>
+body{background:#f4f4f4}.admin-container{width:min(100% - 30px,1100px);margin:35px auto}
+.admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:25px}
+.admin-panel{background:#fff;color:#222;padding:24px;border-radius:12px;margin-bottom:25px;box-shadow:0 3px 15px #00000012}
+.admin-panel h2{margin-top:0;color:#b5122b}.admin-form{display:grid;gap:14px}
+.admin-form input,.admin-form textarea,.admin-form select{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font:inherit;box-sizing:border-box;background:#fff;color:#222}
+.admin-form textarea{min-height:100px;resize:vertical}#articleContent{min-height:320px;line-height:1.7}
+.admin-form label{font-weight:600}.admin-button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;background:#b5122b;color:#fff;font-weight:600;font-size:14px}
+.admin-button.secondary{background:#333}.admin-button.danger{background:#8b1111}.admin-button:disabled{opacity:.6;cursor:not-allowed}
+.admin-actions{display:flex;flex-wrap:wrap;gap:8px}.admin-list{display:grid;gap:13px}
+.admin-item{border:1px solid #ddd;border-radius:9px;padding:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.admin-item h3{margin:0 0 7px;color:#222}.admin-item p{margin:4px 0}.admin-status,.admin-note{font-size:13px;color:#666;line-height:1.6}
+.admin-message{padding:12px;border-radius:7px;margin-bottom:18px;display:none;overflow-wrap:anywhere}
+.admin-message.success,.admin-message.error,.admin-message.info{display:block}
+.admin-message.success{background:#e5f5e9;color:#17652b}.admin-message.error{background:#fde8e8;color:#9b1717}.admin-message.info{background:#e8f1ff;color:#174b85}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px}.admin-tabs a{padding:10px 15px;border-radius:7px;background:#333;color:#fff;text-decoration:none;font-size:14px}
+.admin-preview{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:12px;background:#f7f7f7;border-radius:8px}
+.admin-preview img{width:125px;height:165px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
+.admin-preview[hidden]{display:none!important}.admin-current-file{padding:10px;background:#f4f4f4;border-radius:7px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.admin-panel{padding:17px}.admin-item{align-items:flex-start}.admin-actions{width:100%}.admin-actions button{flex:1}}
+</style>
+</head>
+<body>
+<main class="admin-container">
+<header class="admin-header"><div><h1>Administração UniJ</h1><p>Gestão de livros e artigos da plataforma.</p></div><button id="logoutButton" class="admin-button secondary">Terminar sessão</button></header>
+<div id="adminMessage" class="admin-message"></div>
+<div id="adminApp" hidden>
+  
+<nav class="admin-tabs">
+<a href="#livros">Livros</a>
+<a href="#artigos">Artigos</a>
+<a href="#cursos">Cursos</a>
+<a href="#pagamentos">Pagamentos</a>
+<a href="#inscricoes">Inscrições</a>
+<a href="#membros">Membros</a>
+<a href="./index.html">Voltar ao portal</a>
+</nav>
+    <!-- GESTÃO DE CURSOS -->
 <section class="admin-panel" id="cursos">
 <h2>Gestão de cursos</h2>
 <p>Adicionar, editar e publicar cursos da Academia UniJ.</p>
@@ -138,8 +185,146 @@ Método activo
 <section class="admin-panel" id="membros">
 <h2>Membros e acessos</h2>
 <div id="memberList" class="admin-list">A carregar membros...</div>
+  
 </section>
+<section class="admin-panel" id="livros">
+<h2>Gestão de livros</h2><p>Carrega um PDF. A capa será criada automaticamente a partir da primeira página.</p>
+<form id="bookForm" class="admin-form">
+<label for="bookTitle">Título do livro</label><input type="text" id="bookTitle" required>
+<label for="bookAuthor">Autor</label><input type="text" id="bookAuthor">
+<label for="bookDescription">Descrição</label><textarea id="bookDescription"></textarea>
+<label for="bookCategory">Categoria</label><select id="bookCategory" required>
+<option value="">Seleccionar categoria</option><option value="Penal">Direito Penal</option><option value="Civil">Direito Civil</option><option value="Constitucional">Direito Constitucional</option><option value="Processual">Direito Processual</option><option value="Académico">Académico</option><option value="Economia">Economia</option><option value="Outros">Outros</option></select>
+<label for="bookFile">Ficheiro PDF</label><input type="file" id="bookFile" accept="application/pdf,.pdf" required>
+<p class="admin-note">Tamanho máximo: 30 MB. A primeira página do PDF será utilizada como capa.</p>
+<div id="bookPreview" class="admin-preview" hidden><img id="bookPreviewImage" alt="Pré-visualização da capa"><span>Pré-visualização automática da capa do livro.</span></div>
+<button type="submit" id="saveBookButton" class="admin-button">Carregar e guardar livro</button>
+</form>
+</section>
+<section class="admin-panel"><h2>Livros registados</h2><div id="bookList" class="admin-list">A carregar livros...</div></section>
+<section class="admin-panel" id="artigos">
+<h2>Gestão de artigos</h2><p>Escreve, guarda e publica artigos jurídicos com fotografia de capa.</p>
+<form id="articleForm" class="admin-form">
+<input type="hidden" id="articleId">
+<label for="articleTitle">Título do artigo</label><input type="text" id="articleTitle" placeholder="Título do artigo" required>
+<label for="articleDescription">Resumo do artigo</label><textarea id="articleDescription" placeholder="Breve apresentação"></textarea>
+<label for="articleCategory">Categoria</label><select id="articleCategory" required>
+<option value="">Seleccionar categoria</option><option value="Constitucional">Direito Constitucional</option><option value="Penal">Direito Penal</option><option value="Civil">Direito Civil</option><option value="Comercial">Direito Comercial</option><option value="Economia">Economia</option><option value="Finanças">Finanças</option><option value="Administração">Administração Pública</option><option value="Trabalho">Direito do Trabalho</option><option value="Académico">Académico</option><option value="Outros">Outros</option></select>
+<label for="articleContent">Texto integral do artigo</label><textarea id="articleContent" placeholder="Escreve aqui o artigo completo..." required></textarea>
+<p class="admin-note">Podes separar o artigo em parágrafos e utilizar títulos e subtítulos.</p>
+<label for="articleImage">Fotografia de capa (opcional)</label><input type="file" id="articleImage" accept="image/jpeg,image/png,image/webp">
+<div id="articleImagePreview" class="admin-preview" hidden><img id="articlePreviewImage" alt="Pré-visualização da fotografia"><span>Pré-visualização da fotografia do artigo.</span></div>
+<label for="articleFile">Anexar PDF (opcional)</label><input type="file" id="articleFile" accept="application/pdf,.pdf">
+<div id="articleCurrentFile" class="admin-current-file" hidden></div>
+<p class="admin-note">PDF até 30 MB. Imagem JPG, PNG ou WebP até 5 MB.</p>
+<div class="admin-actions"><button type="submit" id="saveArticleButton" class="admin-button">Guardar artigo como rascunho</button><button type="button" id="cancelArticleEdit" class="admin-button secondary" hidden>Cancelar edição</button></div>
+</form>
+</section>
+<section class="admin-panel"><h2>Artigos registados</h2><div id="articleList" class="admin-list">A carregar artigos...</div></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./admin.js" defer></script>
+</body>
+</html>
 </nav>
+  <section class="admin-panel" id="cursos">
+<h2>Gestão de cursos</h2>
+<p>Adicionar, editar e publicar cursos da Academia UniJ.</p>
+
+<form id="courseForm" class="admin-form">
+<input type="hidden" id="courseId">
+
+<label>Título do curso</label>
+<input id="courseTitle" required>
+
+<label>Descrição</label>
+<textarea id="courseDescription"></textarea>
+
+<label>Programa do curso</label>
+<textarea id="courseSyllabus"></textarea>
+
+<label>Duração</label>
+<input id="courseDuration" placeholder="Ex.: 3 meses">
+
+<label>Preço mensal ou total (Kz)</label>
+<input id="coursePrice" type="number" min="0" required>
+
+<label>Capa do curso</label>
+<input id="courseCover" type="file" accept="image/jpeg,image/png,image/webp">
+
+<div class="admin-actions">
+<button class="admin-button" type="submit" id="saveCourseButton">Guardar curso</button>
+<button class="admin-button secondary" type="button" id="cancelCourseEdit" hidden>Cancelar edição</button>
+</div>
+</form>
+</section>
+
+<section class="admin-panel">
+<h2>Cursos registados</h2>
+<div id="courseList" class="admin-list">A carregar cursos...</div>
+</section>
+
+<!-- MÉTODOS DE PAGAMENTO -->
+<section class="admin-panel" id="pagamentos">
+<h2>Métodos de pagamento</h2>
+<p>Configura os dados bancários utilizados pelos estudantes.</p>
+
+<form id="paymentSettingsForm" class="admin-form">
+<label>Método de pagamento</label>
+<select id="paymentMethod" required>
+<option value="bank_transfer">Transferência bancária</option>
+<option value="multicaixa_express">Multicaixa Express</option>
+</select>
+
+<label>Banco ou operadora</label>
+<select id="paymentProvider" required>
+<option value="BAI">BAI</option>
+<option value="BFA">BFA</option>
+<option value="BPC">BPC</option>
+<option value="BSOL">BSOL</option>
+<option value="Multicaixa Express">Multicaixa Express</option>
+</select>
+
+<label>Titular da conta</label>
+<input id="paymentHolder">
+
+<label>IBAN</label>
+<input id="paymentIBAN">
+
+<label>Número da conta</label>
+<input id="paymentAccount">
+
+<label>Número de telefone</label>
+<input id="paymentPhone">
+
+<label>Instruções de pagamento</label>
+<textarea id="paymentInstructions"></textarea>
+
+<label>
+<input type="checkbox" id="paymentActive" checked>
+Método activo
+</label>
+
+<button type="submit" class="admin-button" id="savePaymentButton">Guardar método de pagamento</button>
+</form>
+
+<div id="paymentSettingsList" class="admin-list"></div>
+</section>
+
+<!-- INSCRIÇÕES E PAGAMENTOS -->
+<section class="admin-panel" id="inscricoes">
+<h2>Inscrições e pagamentos</h2>
+<div id="enrollmentList" class="admin-list">A carregar inscrições...</div>
+</section>
+
+<!-- MEMBROS -->
+<section class="admin-panel" id="membros">
+<h2>Membros e acessos</h2>
+<div id="memberList" class="admin-list">A carregar membros...</div>
+</section>
 <section class="admin-panel" id="livros">
 <h2>Gestão de livros</h2><p>Carrega um PDF. A capa será criada automaticamente a partir da primeira página.</p>
 <form id="bookForm" class="admin-form">
