@@ -123,7 +123,7 @@ function initUniJ() {
         });
 
         if (typeof dialog.showModal === "function") {
-            dialog.showModal();
+            if (!dialog.open) dialog.showModal();
         } else {
             dialog.setAttribute("open", "");
         }
@@ -132,7 +132,6 @@ function initUniJ() {
     $$("[data-article]").forEach(button => {
         button.addEventListener("click", () => {
             const article = articleContent[button.dataset.article];
-
             if (!article) return;
 
             openArticleDialog(article.title, article.paragraphs);
@@ -142,10 +141,18 @@ function initUniJ() {
     const dialogClose = $("#dialogClose");
 
     if (dialogClose && dialog) {
-        dialogClose.addEventListener("click", () => dialog.close());
+        dialogClose.addEventListener("click", () => {
+            if (typeof dialog.close === "function") {
+                dialog.close();
+            } else {
+                dialog.removeAttribute("open");
+            }
+        });
 
         dialog.addEventListener("click", event => {
-            if (event.target === dialog) dialog.close();
+            if (event.target === dialog && typeof dialog.close === "function") {
+                dialog.close();
+            }
         });
     }
 
@@ -154,7 +161,7 @@ function initUniJ() {
     // ====================================
 
     function normalizeText(value) {
-        return String(value || "")
+        return String(value ?? "")
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .toLowerCase()
@@ -173,8 +180,10 @@ function initUniJ() {
             "comercial": "comercial",
             "economia": "economia",
             "financeiro": "financas",
+            "financeira": "financas",
             "financas": "financas",
             "administrativo": "administracao",
+            "administrativa": "administracao",
             "administracao": "administracao",
             "trabalho": "trabalho",
             "laboral": "trabalho"
@@ -201,11 +210,17 @@ function initUniJ() {
         return categories[category] || category;
     }
 
+    function getSupabase() {
+        return window.supabaseClient || null;
+    }
+
     async function getSignedUrl(path) {
-        if (!path || !window.supabaseClient) return null;
+        const client = getSupabase();
+
+        if (!path || !client) return null;
 
         try {
-            const { data, error } = await window.supabaseClient
+            const { data, error } = await client
                 .storage
                 .from(BUCKET)
                 .createSignedUrl(path, 3600);
@@ -223,29 +238,12 @@ function initUniJ() {
         }
     }
 
-    function createViewAllLink(grid, text, url) {
-        if (!grid) return;
-
-        const parent = grid.parentElement;
-        if (!parent) return;
-
-        const existing = parent.querySelector(".unij-view-all");
-        if (existing) existing.remove();
-
-        const link = document.createElement("a");
-        link.className = "unij-view-all";
-        link.href = url;
-        link.textContent = text;
-
-        link.style.display = "inline-block";
-        link.style.marginTop = "24px";
-        link.style.textDecoration = "none";
-
-        parent.appendChild(link);
-    }
-
     function getStaticCards(grid, selector) {
-        return $$(selector, grid).filter(card => !card.dataset.dynamic);
+        if (!grid) return [];
+
+        return $$(selector, grid).filter(card => {
+            return card.dataset.dynamic !== "true";
+        });
     }
 
     function getUniqueTitles(cards) {
@@ -256,7 +254,22 @@ function initUniJ() {
                     card.dataset.title ||
                     ""
                 )
-            )
+            ).filter(Boolean)
+        );
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+
+        return element;
+    }
+
+    function getCardSearchText(card) {
+        return normalizeText(
+            (card.dataset.search || "") + " " + card.textContent
         );
     }
 
@@ -275,23 +288,27 @@ function initUniJ() {
         if (!articleGrid) return;
 
         const term = normalizeText(articleSearch?.value);
+
         const cards = $$(".article-card", articleGrid)
             .filter(card => card.dataset.homeVisible === "true");
 
         let shown = 0;
 
         cards.forEach(card => {
-            const category = card.dataset.category || "";
-
-            const categoryMatch =
-                currentArticleFilter === "todos" ||
-                category === currentArticleFilter;
-
-            const text = normalizeText(
-                (card.dataset.search || "") + " " + card.innerText
+            const category = normalizeArticleCategory(
+                card.dataset.category || ""
             );
 
-            const textMatch = text.includes(term);
+            const selectedCategory = normalizeArticleCategory(
+                currentArticleFilter
+            );
+
+            const categoryMatch =
+                selectedCategory === "todos" ||
+                category === selectedCategory;
+
+            const textMatch = getCardSearchText(card).includes(term);
+
             const visible = categoryMatch && textMatch;
 
             card.hidden = !visible;
@@ -310,10 +327,15 @@ function initUniJ() {
 
     articleFilterButtons.forEach(button => {
         button.addEventListener("click", () => {
-            currentArticleFilter = button.dataset.filter || "todos";
+            currentArticleFilter = normalizeArticleCategory(
+                button.dataset.filter || "todos"
+            );
 
             articleFilterButtons.forEach(item => {
-                item.classList.toggle("selected", item === button);
+                const active = item === button;
+
+                item.classList.toggle("selected", active);
+                item.setAttribute("aria-pressed", String(active));
             });
 
             filterArticles();
@@ -325,78 +347,103 @@ function initUniJ() {
     // ====================================
 
     async function createArticleCard(article) {
-        const card = document.createElement("article");
+        const card = createElement("article", "article-card art-red");
 
-        card.className = "article-card art-red";
         card.dataset.dynamic = "true";
         card.dataset.homeVisible = "false";
         card.dataset.category = normalizeArticleCategory(article.category);
+
         card.dataset.search = [
             article.title,
             article.description,
-            article.category
+            article.category,
+            article.content
         ].join(" ");
 
         const imageUrl = await getSignedUrl(article.image_path);
 
+        const art = createElement("div", "article-art");
+
         if (imageUrl) {
-            const image = document.createElement("img");
+            const image = createElement("img");
             image.src = imageUrl;
             image.alt = article.title || "Imagem do artigo";
             image.loading = "lazy";
-            image.style.width = "100%";
-            image.style.height = "auto";
-            card.appendChild(image);
+            image.decoding = "async";
+
+            art.appendChild(image);
+        } else {
+            art.classList.add("art-red");
+            art.appendChild(createElement("span", "", "UNIJ"));
         }
 
-        const body = document.createElement("div");
-        body.className = "article-body";
+        const body = createElement("div", "article-body");
 
-        const category = document.createElement("span");
-        category.className = "article-category";
-        category.textContent = article.category || "Artigo";
+        const meta = createElement(
+            "div",
+            "article-meta",
+            article.category || "Artigo"
+        );
 
-        const title = document.createElement("h3");
-        title.textContent = article.title || "Artigo sem título";
+        const title = createElement(
+            "h3",
+            "",
+            article.title || "Artigo sem título"
+        );
 
-        const description = document.createElement("p");
-        description.textContent = article.description || "";
+        const description = createElement(
+            "p",
+            "",
+            article.description || ""
+        );
 
-        const button = document.createElement("button");
+        const button = createElement(
+            "button",
+            "read-more",
+            "Ler resumo"
+        );
+
         button.type = "button";
-        button.className = "article-button";
-        button.textContent = "Ler resumo";
 
         button.addEventListener("click", () => {
-            const paragraphs = String(article.content || article.description || "")
+            const content = String(
+                article.content || article.description || ""
+            );
+
+            const paragraphs = content
                 .split(/\n+/)
                 .map(text => text.trim())
                 .filter(Boolean);
 
             openArticleDialog(
                 article.title || "Artigo",
-                paragraphs.length ? paragraphs : ["Conteúdo não disponível."]
+                paragraphs.length
+                    ? paragraphs
+                    : ["Conteúdo não disponível."]
             );
         });
 
-        body.append(category, title, description, button);
+        body.append(meta, title, description, button);
 
         if (article.file_path) {
             const pdfUrl = await getSignedUrl(article.file_path);
 
             if (pdfUrl) {
-                const pdfLink = document.createElement("a");
+                const pdfLink = createElement(
+                    "a",
+                    "article-pdf-link",
+                    "Consultar PDF"
+                );
+
                 pdfLink.href = pdfUrl;
                 pdfLink.target = "_blank";
                 pdfLink.rel = "noopener noreferrer";
-                pdfLink.textContent = "Consultar PDF";
-                pdfLink.className = "article-pdf-link";
 
                 body.appendChild(pdfLink);
             }
         }
 
-        card.appendChild(body);
+        card.append(art, body);
 
         return card;
     }
@@ -408,17 +455,23 @@ function initUniJ() {
     async function loadPublicArticles() {
         if (!articleGrid) return;
 
-        const staticCards = getStaticCards(articleGrid, ".article-card");
+        const staticCards = getStaticCards(
+            articleGrid,
+            ".article-card"
+        );
 
-        // Primeiro escondemos os cartões antigos.
-        // Depois serão mostrados apenas os necessários.
+        const client = getSupabase();
+
+        $$(".article-card[data-dynamic='true']", articleGrid)
+            .forEach(card => card.remove());
+
         staticCards.forEach(card => {
             card.dataset.homeVisible = "false";
             card.hidden = true;
         });
 
-        if (!window.supabaseClient) {
-            console.warn("Supabase não está disponível. Serão apresentados os artigos antigos.");
+        if (!client) {
+            console.warn("Supabase indisponível. A apresentar artigos antigos.");
 
             staticCards.slice(0, MAX_HOME_ITEMS).forEach(card => {
                 card.dataset.homeVisible = "true";
@@ -430,7 +483,7 @@ function initUniJ() {
         }
 
         try {
-            const { data, error } = await window.supabaseClient
+            const { data, error } = await client
                 .from("contents")
                 .select("id,title,description,category,content,file_path,image_path,created_at")
                 .eq("is_published", true)
@@ -443,45 +496,41 @@ function initUniJ() {
             const uniqueArticles = (data || []).filter(article => {
                 const title = normalizeText(article.title);
 
-                if (!title || existingTitles.has(title)) return false;
+                if (!title) return false;
+
+                if (existingTitles.has(title)) return false;
 
                 existingTitles.add(title);
                 return true;
             });
 
-            const articlesToShow = uniqueArticles.slice(0, MAX_HOME_ITEMS);
-
-            // Remove apenas os cartões dinâmicos de uma execução anterior.
-            $$(".article-card[data-dynamic='true']", articleGrid)
-                .forEach(card => card.remove());
-
             const dynamicCards = [];
 
-            for (const article of articlesToShow) {
-                const card = await createArticleCard(article);
-                articleGrid.appendChild(card);
-                dynamicCards.push(card);
+            for (const article of uniqueArticles.slice(0, MAX_HOME_ITEMS)) {
+                try {
+                    const card = await createArticleCard(article);
+                    articleGrid.appendChild(card);
+                    dynamicCards.push(card);
+                } catch (error) {
+                    console.error(
+                        "Erro ao criar cartão do artigo:",
+                        article.title,
+                        error
+                    );
+                }
             }
 
-            // Os artigos do Supabase têm prioridade.
             dynamicCards.forEach(card => {
                 card.dataset.homeVisible = "true";
                 card.hidden = false;
             });
 
-            // Os artigos antigos preenchem os lugares restantes.
             const remaining = MAX_HOME_ITEMS - dynamicCards.length;
 
             staticCards.slice(0, remaining).forEach(card => {
                 card.dataset.homeVisible = "true";
                 card.hidden = false;
             });
-
-            createViewAllLink(
-                articleGrid,
-                "VER TODOS OS ARTIGOS",
-                "./art/artigo.html"
-            );
 
             filterArticles();
 
@@ -519,17 +568,21 @@ function initUniJ() {
         let visibleBooks = 0;
 
         books.forEach(book => {
-            const category = book.dataset.category || "";
-
-            const matchesCategory =
-                selectedBookCategory === "todos" ||
-                category === selectedBookCategory;
-
-            const text = normalizeText(
-                (book.dataset.search || "") + " " + book.textContent
+            const category = normalizeBookCategory(
+                book.dataset.category || ""
             );
 
-            const matchesSearch = text.includes(searchText);
+            const selectedCategory = normalizeBookCategory(
+                selectedBookCategory
+            );
+
+            const matchesCategory =
+                selectedCategory === "todos" ||
+                category === selectedCategory;
+
+            const matchesSearch = getCardSearchText(book)
+                .includes(searchText);
+
             const show = matchesCategory && matchesSearch;
 
             book.hidden = !show;
@@ -568,9 +621,8 @@ function initUniJ() {
     // ====================================
 
     async function createBookCard(book) {
-        const card = document.createElement("article");
+        const card = createElement("article", "book-card");
 
-        card.className = "book-card";
         card.dataset.dynamic = "true";
         card.dataset.homeVisible = "false";
         card.dataset.category = normalizeBookCategory(book.category);
@@ -582,38 +634,48 @@ function initUniJ() {
             book.category
         ].join(" ");
 
-        const cover = document.createElement("div");
-        cover.className = "book-cover";
+        const cover = createElement("div", "book-cover");
 
         const coverUrl = await getSignedUrl(book.cover_path);
 
         if (coverUrl) {
-            const image = document.createElement("img");
+            const image = createElement("img");
+
             image.src = coverUrl;
             image.alt = "Capa de " + (book.title || "livro");
             image.loading = "lazy";
+            image.decoding = "async";
+
             image.style.width = "100%";
             image.style.height = "100%";
             image.style.objectFit = "cover";
 
             cover.appendChild(image);
         } else {
-            const fallback = document.createElement("span");
-            fallback.textContent = "UNIJ";
-            cover.appendChild(fallback);
+            cover.appendChild(
+                createElement("span", "", "UNIJ")
+            );
         }
 
-        const info = document.createElement("div");
-        info.className = "book-info";
+        const info = createElement("div", "book-info");
 
-        const title = document.createElement("h3");
-        title.textContent = book.title || "Livro sem título";
+        const title = createElement(
+            "h3",
+            "",
+            book.title || "Livro sem título"
+        );
 
-        const author = document.createElement("p");
-        author.textContent = book.author || "Autor não indicado";
+        const author = createElement(
+            "p",
+            "",
+            book.author || "Autor não indicado"
+        );
 
-        const description = document.createElement("p");
-        description.textContent = book.description || "";
+        const description = createElement(
+            "p",
+            "",
+            book.description || ""
+        );
 
         info.append(title, author, description);
 
@@ -621,12 +683,15 @@ function initUniJ() {
             const pdfUrl = await getSignedUrl(book.file_path);
 
             if (pdfUrl) {
-                const link = document.createElement("a");
+                const link = createElement(
+                    "a",
+                    "book-download",
+                    "Ler / Descarregar"
+                );
+
                 link.href = pdfUrl;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
-                link.textContent = "Ler / Descarregar";
-                link.className = "book-download";
 
                 info.appendChild(link);
             }
@@ -644,15 +709,23 @@ function initUniJ() {
     async function loadPublicBooks() {
         if (!bookGrid) return;
 
-        const staticBooks = getStaticCards(bookGrid, ".book-card");
+        const staticBooks = getStaticCards(
+            bookGrid,
+            ".book-card"
+        );
+
+        const client = getSupabase();
+
+        $$(".book-card[data-dynamic='true']", bookGrid)
+            .forEach(book => book.remove());
 
         staticBooks.forEach(book => {
             book.dataset.homeVisible = "false";
             book.hidden = true;
         });
 
-        if (!window.supabaseClient) {
-            console.warn("Supabase não está disponível. Serão apresentados os livros antigos.");
+        if (!client) {
+            console.warn("Supabase indisponível. A apresentar livros antigos.");
 
             staticBooks.slice(0, MAX_HOME_ITEMS).forEach(book => {
                 book.dataset.homeVisible = "true";
@@ -664,7 +737,7 @@ function initUniJ() {
         }
 
         try {
-            const { data, error } = await window.supabaseClient
+            const { data, error } = await client
                 .from("books")
                 .select("id,title,author,description,category,file_path,cover_path,created_at")
                 .eq("is_published", true)
@@ -677,44 +750,41 @@ function initUniJ() {
             const uniqueBooks = (data || []).filter(book => {
                 const title = normalizeText(book.title);
 
-                if (!title || existingTitles.has(title)) return false;
+                if (!title) return false;
+
+                if (existingTitles.has(title)) return false;
 
                 existingTitles.add(title);
                 return true;
             });
 
-            const booksToShow = uniqueBooks.slice(0, MAX_HOME_ITEMS);
-
-            $$(".book-card[data-dynamic='true']", bookGrid)
-                .forEach(book => book.remove());
-
             const dynamicBooks = [];
 
-            for (const book of booksToShow) {
-                const card = await createBookCard(book);
-                bookGrid.appendChild(card);
-                dynamicBooks.push(card);
+            for (const book of uniqueBooks.slice(0, MAX_HOME_ITEMS)) {
+                try {
+                    const card = await createBookCard(book);
+                    bookGrid.appendChild(card);
+                    dynamicBooks.push(card);
+                } catch (error) {
+                    console.error(
+                        "Erro ao criar cartão do livro:",
+                        book.title,
+                        error
+                    );
+                }
             }
 
-            // Os livros do Supabase têm prioridade.
             dynamicBooks.forEach(book => {
                 book.dataset.homeVisible = "true";
                 book.hidden = false;
             });
 
-            // Os livros antigos preenchem os lugares restantes.
             const remaining = MAX_HOME_ITEMS - dynamicBooks.length;
 
             staticBooks.slice(0, remaining).forEach(book => {
                 book.dataset.homeVisible = "true";
                 book.hidden = false;
             });
-
-            createViewAllLink(
-                bookGrid,
-                "IR PARA A ESTANTE DE LIVROS",
-                "./estante/estante.html"
-            );
 
             filterBooks();
 
@@ -814,7 +884,7 @@ function initUniJ() {
     }
 
     // ====================================
-    // INICIAR CARREGAMENTO DOS CONTEÚDOS
+    // INICIAR CARREGAMENTO
     // ====================================
 
     loadPublicArticles();
