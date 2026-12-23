@@ -149,10 +149,11 @@ document.addEventListener("DOMContentLoaded", () => {
       authMessage.textContent = "A criar conta...";
 
       const resultado = await registarMembro(
-        document.getElementById("registerName").value,
-        document.getElementById("registerEmail").value,
-        document.getElementById("registerPassword").value
-      );
+  document.getElementById("registerName").value,
+  document.getElementById("registerEmail").value,
+  document.getElementById("registerPassword").value,
+  "https://unij925.github.io/unij_website/login.html"
+);
 
       if (resultado.session) {
         authMessage.textContent = "Conta criada com sucesso!";
