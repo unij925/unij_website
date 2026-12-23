@@ -14,19 +14,122 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dialogPdf = $("dialogPdf");
     const dialogImage = $("dialogImage");
 
+    const PER_PAGE = 8;
+
     let currentFilter = "todos";
+    let currentPage = 1;
     let articles = [];
 
     // ======================================
-    // NORMALIZAÇÃO DE TEXTO
+    // PAGINAÇÃO
+    // ======================================
+
+    const pagination = document.createElement("div");
+    pagination.className = "article-pagination";
+
+    grid.insertAdjacentElement("afterend", pagination);
+
+    const paginationStyle = document.createElement("style");
+
+    paginationStyle.textContent = `
+        .article-pagination {
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:8px;
+            margin:30px 0;
+        }
+
+        .article-pagination button {
+            min-width:38px;
+            height:38px;
+            padding:0 12px;
+            border:1px solid #ddd;
+            border-radius:6px;
+            background:#fff;
+            color:#333;
+            cursor:pointer;
+            font-size:13px;
+        }
+
+        .article-pagination button.active {
+            background:#b5122b;
+            border-color:#b5122b;
+            color:#fff;
+        }
+
+        .article-pagination button:disabled {
+            opacity:.4;
+            cursor:not-allowed;
+        }
+
+        .article-pagination button:hover:not(:disabled) {
+            border-color:#b5122b;
+        }
+    `;
+
+    document.head.appendChild(paginationStyle);
+
+    function renderPagination(totalPages) {
+
+        pagination.replaceChildren();
+
+        if (totalPages <= 1) return;
+
+        const previous = document.createElement("button");
+        previous.textContent = "← Anterior";
+        previous.disabled = currentPage === 1;
+
+        previous.addEventListener("click", () => {
+            currentPage--;
+            filterArticles();
+        });
+
+        pagination.appendChild(previous);
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const button = document.createElement("button");
+            button.textContent = i;
+
+            if (i === currentPage) {
+                button.classList.add("active");
+                button.setAttribute("aria-current", "page");
+            }
+
+            button.addEventListener("click", () => {
+                currentPage = i;
+                filterArticles();
+            });
+
+            pagination.appendChild(button);
+        }
+
+        const next = document.createElement("button");
+        next.textContent = "Seguinte →";
+        next.disabled = currentPage === totalPages;
+
+        next.addEventListener("click", () => {
+            currentPage++;
+            filterArticles();
+        });
+
+        pagination.appendChild(next);
+    }
+
+    // ======================================
+    // NORMALIZAÇÃO
     // ======================================
 
     function norm(value) {
+
         return String(value || "")
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .toLowerCase()
             .trim();
+
     }
 
     // ======================================
@@ -54,6 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         return map[value] || "outros";
+
     }
 
     function categoryLabel(category) {
@@ -72,6 +176,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         return labels[slug(category)];
+
     }
 
     // ======================================
@@ -90,6 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) throw error;
 
         return data.signedUrl;
+
     }
 
     // ======================================
@@ -185,7 +291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ======================================
-    // CRIAR CARTÃO DO ARTIGO
+    // CRIAR CARTÃO
     // ======================================
 
     function makeCard(article) {
@@ -193,7 +299,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const card = document.createElement("article");
 
         card.className = "article-card dynamic-article";
-
         card.dataset.category = slug(article.category);
 
         card.dataset.search = [
@@ -202,8 +307,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             article.category,
             article.content
         ].join(" ");
-
-        // Área visual
 
         const art = document.createElement("div");
         art.className = "article-art art-red";
@@ -229,7 +332,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                     image.src = url;
                 })
                 .catch(error => {
+
                     console.warn("Capa indisponível:", error);
+
                     art.classList.remove("has-photo");
                     image.remove();
 
@@ -238,6 +343,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     placeholder.textContent = "UNIJ";
 
                     art.appendChild(placeholder);
+
                 });
 
         } else {
@@ -250,8 +356,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             art.append(label, placeholder);
 
         }
-
-        // Corpo do cartão
 
         const body = document.createElement("div");
         body.className = "article-body";
@@ -287,44 +391,66 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ======================================
-    // PESQUISA E FILTROS
+    // PESQUISA, FILTROS E PAGINAÇÃO
     // ======================================
 
     function filterArticles() {
 
         const term = norm(search.value);
 
-        let count = 0;
+        const allCards = Array.from(
+            grid.querySelectorAll(".article-card")
+        );
 
-        grid.querySelectorAll(".article-card").forEach(card => {
+        const matchingCards = allCards.filter(card => {
 
             const matchesCategory =
                 currentFilter === "todos" ||
                 card.dataset.category === currentFilter;
 
             const matchesSearch = norm(
-                card.dataset.search + " " + card.innerText
+                card.dataset.search + " " + card.textContent
             ).includes(term);
 
-            const visible = matchesCategory && matchesSearch;
-
-            card.hidden = !visible;
-
-            if (visible) count++;
+            return matchesCategory && matchesSearch;
 
         });
 
-        noResults.hidden = count !== 0;
+        const total = matchingCards.length;
+        const totalPages = Math.ceil(total / PER_PAGE);
 
-        if (count === 0) {
+        if (currentPage > totalPages) {
+            currentPage = Math.max(1, totalPages);
+        }
 
-            noResults.textContent =
-                "Não encontrámos artigos com esses termos. Experimente outra pesquisa.";
+        const start = (currentPage - 1) * PER_PAGE;
+        const end = start + PER_PAGE;
+
+        const visibleCards = new Set(
+            matchingCards.slice(start, end)
+        );
+
+        allCards.forEach(card => {
+            card.hidden = !visibleCards.has(card);
+        });
+
+        noResults.hidden = total !== 0;
+
+        if (total === 0) {
+
+            noResults.textContent = articles.length
+                ? "Não encontrámos artigos com esses termos. Experimente outra pesquisa."
+                : "Ainda não existem artigos publicados.";
 
         }
+
+        renderPagination(totalPages);
     }
 
-    search.addEventListener("input", filterArticles);
+    search.addEventListener("input", () => {
+        currentPage = 1;
+        filterArticles();
+    });
 
     filters.forEach(button => {
 
@@ -334,6 +460,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 button.dataset.filter === "todos"
                     ? "todos"
                     : slug(button.dataset.filter);
+
+            currentPage = 1;
 
             filters.forEach(item => {
                 item.classList.toggle("selected", item === button);
@@ -376,27 +504,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             articles = data || [];
 
-            // Limpar cartões anteriores
-
             grid.replaceChildren();
 
-            // Criar cartões a partir da base de dados
-
             articles.forEach(article => {
-
                 grid.appendChild(makeCard(article));
-
             });
 
+            currentPage = 1;
             filterArticles();
-
-            if (articles.length === 0) {
-
-                noResults.hidden = false;
-                noResults.textContent =
-                    "Ainda não existem artigos publicados.";
-
-            }
 
         } catch (error) {
 
