@@ -23,7 +23,27 @@ async function verifyAdmin(){
  if(!profile||profile.role!=="admin"){msg("Acesso reservado aos administradores da UniJ.","error");setTimeout(()=>location.href="./membros.html",1800);return false;}
  app.hidden=false;msg("Bem-vindo à administração, "+(profile.full_name||user.email)+".");return true;
 }
-async function upload(file,path,contentType){const filePath=path+"/"+user.id+"/"+Date.now()+"-"+safeName(file.name||"imagem.jpg");const {error}=await supabaseClient.storage.from(BUCKET).upload(filePath,file,{contentType:contentType||file.type,upsert:false});if(error)throw error;return filePath;}
+async function upload(file,path,contentType){
+    const filePath = path + "/" + user.id + "/" +
+        Date.now() + "-" + safeName(file.name || "imagem.jpg");
+
+    const { data, error } = await supabaseClient.storage
+        .from(BUCKET)
+        .upload(filePath, file, {
+            contentType: contentType || file.type,
+            upsert: false
+        });
+
+    if (error) {
+        console.error("ERRO DETALHADO NO STORAGE:", error);
+        throw new Error(
+            "Falha no carregamento para " + path +
+            ": " + (error.message || JSON.stringify(error))
+        );
+    }
+
+    return data.path;
+}const filePath=path+"/"+user.id+"/"+Date.now()+"-"+safeName(file.name||"imagem.jpg");const {error}=await supabaseClient.storage.from(BUCKET).upload(filePath,file,{contentType:contentType||file.type,upsert:false});if(error)throw error;return filePath;}
 async function removeFile(path){if(!path)return;const {error}=await supabaseClient.storage.from(BUCKET).remove([path]);if(error)throw error;}
 async function signedUrl(path){if(!path)return null;const {data,error}=await supabaseClient.storage.from(BUCKET).createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
 async function makeBookCover(file){
