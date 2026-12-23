@@ -1,1123 +1,711 @@
-document.addEventListener("DOMContentLoaded", () => {
 
-const $ = id => document.getElementById(id);  
+// =====================================================
+// 1. GESTÃO DE CURSOS
+// =====================================================
 
-const message = $("adminMessage");  
-const app = $("adminApp");  
-const logout = $("logoutButton");  
+const courseForm = $("courseForm");
+const courseList = $("courseList");
+const saveCourseButton = $("saveCourseButton");
+const cancelCourseEdit = $("cancelCourseEdit");
 
-const bookForm = $("bookForm");  
-const bookList = $("bookList");  
-const saveBook = $("saveBookButton");  
+let editingCourse = null;
 
-const articleForm = $("articleForm");  
-const articleList = $("articleList");  
-const saveArticle = $("saveArticleButton");  
+async function loadCourses() {
+    courseList.textContent = "A carregar cursos...";
 
-const cancelEdit = $("cancelArticleEdit");  
-const currentFile = $("articleCurrentFile");  
+    const { data, error } = await supabaseClient
+        .from("courses")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-const BUCKET = "unij-private";  
-const MAX_PDF = 30 * 1024 * 1024;  
-const MAX_IMAGE = 5 * 1024 * 1024;  
+    if (error) {
+        courseList.textContent = error.message;
+        msg("Erro ao carregar cursos: " + error.message, "error");
+        return;
+    }
 
-let user = null;  
-let editing = null;  
-let existingArticleImage = null;  
-let articleImagePreviewUrl = null;  
-let bookPreviewUrl = null;  
+    courseList.replaceChildren();
 
+    if (!data?.length) {
+        courseList.textContent = "Ainda não existem cursos registados.";
+        return;
+    }
 
-// =====================================  
-// MENSAGENS  
-// =====================================  
+    for (const course of data) {
+        const item = element("article", "admin-item");
+        const info = element("div");
+        const actions = element("div", "admin-actions");
 
-function msg(text, type = "success") {  
-    message.textContent = text;  
-    message.className = "admin-message " + type;  
+        if (course.cover_path) {
+            try {
+                const img = element("img");
+                img.src = await signedUrl(course.cover_path);
+                img.alt = "Capa de " + course.title;
+                img.style.cssText =
+                    "width:90px;height:110px;object-fit:cover;float:left;margin:0 12px 8px 0";
+                info.appendChild(img);
+            } catch (e) {
+                console.warn(e);
+            }
+        }
 
-    message.scrollIntoView({  
-        behavior: "smooth",  
-        block: "center"  
-    });  
-}  
+        info.append(
+            element("h3", "", course.title),
+            element("p", "", course.description || "Sem descrição"),
+            element("p", "", "Preço: " + course.price + " Kz"),
+            element("p", "", "Duração: " + (course.duration || "Não definida")),
+            element(
+                "p",
+                "admin-status",
+                course.is_published ? "Publicado" : "Rascunho"
+            )
+        );
 
-function clearMsg() {  
-    message.textContent = "";  
-    message.className = "admin-message";  
-}  
+        actions.append(
+            button("Editar", "admin-button secondary",
+                () => editCourse(course)),
 
+            button(
+                course.is_published ? "Retirar publicação" : "Publicar",
+                "admin-button",
+                () => toggleCourse(course)
+            ),
 
-// =====================================  
-// FUNÇÕES AUXILIARES  
-// =====================================  
+            button("Eliminar", "admin-button danger",
+                () => deleteCourse(course))
+        );
 
-function safeName(name) {  
-    return name.normalize("NFD")  
-        .replace(/[\u0300-\u036f]/g, "")  
-        .replace(/[^a-zA-Z0-9._-]/g, "_");  
-}  
-
-function validatePDF(file) {  
-    if (!file) return "Selecciona um ficheiro PDF.";  
-
-    if (  
-        !(file.type === "application/pdf" ||  
-        file.name.toLowerCase().endsWith(".pdf"))  
-    ) {  
-        return "Só são permitidos ficheiros PDF.";  
-    }  
-
-    if (file.size > MAX_PDF) {  
-        return "O PDF não pode ultrapassar 30 MB.";  
-    }  
-
-    return null;  
-}  
-
-function validateImage(file) {  
-    if (!file) return null;  
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {  
-        return "A imagem deve estar em formato JPG, PNG ou WebP.";  
-    }  
-
-    if (file.size > MAX_IMAGE) {  
-        return "A imagem não pode ultrapassar 5 MB.";  
-    }  
-
-    return null;  
-}  
-
-function element(tag, cls, text) {  
-    const e = document.createElement(tag);  
-
-    if (cls) e.className = cls;  
-    if (text !== undefined) e.textContent = text;  
-
-    return e;  
-}  
-
-function button(text, cls, fn) {  
-    const b = element("button", cls, text);  
-
-    b.type = "button";  
-    b.addEventListener("click", fn);  
-
-    return b;  
-}  
-
-
-// =====================================  
-// VERIFICAR ADMINISTRADOR  
-// =====================================  
-
-async function verifyAdmin() {  
-
-    const { data, error } = await supabaseClient.auth.getUser();  
-
-    if (error || !data.user) {  
-        msg(  
-            "Sessão não encontrada. Entra novamente na UniJ.",  
-            "error"  
-        );  
-
-        setTimeout(() => {  
-            location.href = "./login.html";  
-        }, 1600);  
-
-        return false;  
-    }  
-
-    user = data.user;  
-
-    const { data: profile, error: pe } = await supabaseClient  
-        .from("profiles")  
-        .select("id,full_name,role")  
-        .eq("id", user.id)  
-        .maybeSingle();  
-
-    if (pe) {  
-        msg("Erro ao consultar perfil: " + pe.message, "error");  
-        return false;  
-    }  
-
-    if (!profile || profile.role !== "admin") {  
-        msg(  
-            "Acesso reservado aos administradores da UniJ.",  
-            "error"  
-        );  
-
-        setTimeout(() => {  
-            location.href = "./membros.html";  
-        }, 1800);  
-
-        return false;  
-    }  
-
-    app.hidden = false;  
-
-    msg(  
-        "Bem-vindo à administração, " +  
-        (profile.full_name || user.email) + "."  
-    );  
-
-    return true;  
-}  
-
-
-// =====================================  
-// UPLOAD DE FICHEIROS  
-// =====================================  
-
-async function upload(file, path, contentType) {  
-
-    const filePath =  
-        path + "/" +  
-        user.id + "/" +  
-        Date.now() + "-" +  
-        safeName(file.name || "imagem.jpg");  
-
-    let data, error;
-
-try {
-
-    const result = await supabaseClient.storage
-        .from(BUCKET)
-        .upload(filePath, file, {
-            contentType: contentType || file.type,
-            upsert: false
-        });
-
-    data = result.data;
-    error = result.error;
-
-} catch (e) {
-
-    console.error("FALHA DE REDE NO STORAGE:", e);
-
-    throw new Error(
-        "Falha de comunicação com o Supabase Storage. " +
-        "Verifica a ligação à internet, a configuração do Supabase e a disponibilidade do serviço. " +
-        "Detalhe: " + e.message
-    );
-
+        item.append(info, actions);
+        courseList.appendChild(item);
+    }
 }
 
-    if (error) {  
-        console.error("ERRO DETALHADO NO STORAGE:", error);  
-
-        throw new Error(  
-            "Falha no carregamento para " +  
-            path + ": " +  
-            (error.message || JSON.stringify(error))  
-        );  
-    }  
-
-    return data.path;  
-}  
-
-
-async function removeFile(path) {  
-    if (!path) return;  
-
-    const { error } = await supabaseClient.storage  
-        .from(BUCKET)  
-        .remove([path]);  
-
-    if (error) throw error;  
-}  
-
-
-async function signedUrl(path) {  
-    if (!path) return null;  
-
-    const { data, error } = await supabaseClient.storage  
-        .from(BUCKET)  
-        .createSignedUrl(path, 3600);  
-
-    if (error) throw error;  
-
-    return data.signedUrl;  
-}  
-
-
-// =====================================  
-// CRIAR CAPA AUTOMÁTICA DOS LIVROS  
-// =====================================  
-
-async function makeBookCover(file) {  
-
-    if (!window.pdfjsLib) {  
-        throw new Error(  
-            "Não foi possível carregar o leitor de PDF. Actualiza a página e tenta novamente."  
-        );  
-    }  
-
-    pdfjsLib.GlobalWorkerOptions.workerSrc =  
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";  
-
-    const pdf = await pdfjsLib.getDocument({  
-        data: await file.arrayBuffer()  
-    }).promise;  
-
-    const page = await pdf.getPage(1);  
-    const viewport = page.getViewport({ scale: 1.5 });  
-
-    const canvas = document.createElement("canvas");  
-    const ctx = canvas.getContext("2d");  
-
-    canvas.width = viewport.width;  
-    canvas.height = viewport.height;  
-
-    await page.render({  
-        canvasContext: ctx,  
-        viewport  
-    }).promise;  
-
-    return await new Promise((resolve, reject) => {  
-
-        canvas.toBlob(blob => {  
-
-            if (blob) {  
-                resolve(blob);  
-            } else {  
-                reject(  
-                    new Error("Não foi possível criar a capa do PDF.")  
-                );  
-            }  
-
-        }, "image/jpeg", 0.88);  
-
-    });  
-}  
-
-
-// =====================================  
-// PRÉ-VISUALIZAÇÃO DO PDF DO LIVRO  
-// =====================================  
-
-$("bookFile").addEventListener("change", async () => {  
-
-    const file = $("bookFile").files[0];  
-
-    $("bookPreview").hidden = true;  
-
-    if (!file) return;  
-
-    const err = validatePDF(file);  
-
-    if (err) {  
-        msg(err, "error");  
-        return;  
-    }  
-
-    try {  
-
-        const blob = await makeBookCover(file);  
-
-        if (bookPreviewUrl) {  
-            URL.revokeObjectURL(bookPreviewUrl);  
-        }  
-
-        bookPreviewUrl = URL.createObjectURL(blob);  
-
-        $("bookPreviewImage").src = bookPreviewUrl;  
-        $("bookPreview").hidden = false;  
-
-    } catch (e) {  
-        msg("Erro ao preparar a capa: " + e.message, "error");  
-    }  
-
-});  
-
-
-// =====================================  
-// PRÉ-VISUALIZAÇÃO DA IMAGEM DO ARTIGO  
-// =====================================  
-
-$("articleImage").addEventListener("change", () => {  
-
-    const file = $("articleImage").files[0];  
-
-    if (!file) {  
-        $("articleImagePreview").hidden = true;  
-        return;  
-    }  
-
-    const err = validateImage(file);  
-
-    if (err) {  
-        msg(err, "error");  
-        $("articleImage").value = "";  
-        return;  
-    }  
-
-    if (articleImagePreviewUrl) {  
-        URL.revokeObjectURL(articleImagePreviewUrl);  
-    }  
-
-    articleImagePreviewUrl = URL.createObjectURL(file);  
-
-    $("articlePreviewImage").src = articleImagePreviewUrl;  
-    $("articleImagePreview").hidden = false;  
-
-});  
-
-
-// =====================================  
-// CARREGAR LIVROS  
-// =====================================  
-
-async function loadBooks() {  
-
-    bookList.textContent = "A carregar livros...";  
-
-    const { data, error } = await supabaseClient  
-        .from("books")  
-        .select("*")  
-        .order("created_at", { ascending: false });  
-
-    if (error) {  
-        bookList.textContent =  
-            "Não foi possível carregar os livros.";  
-
-        msg("Erro nos livros: " + error.message, "error");  
-        return;  
-    }  
-
-    bookList.replaceChildren();  
-
-    if (!data?.length) {  
-        bookList.textContent =  
-            "Ainda não existem livros registados.";  
-
-        return;  
-    }  
-
-    for (const book of data) {  
-
-        const item = element("article", "admin-item");  
-        const info = element("div");  
-        const actions = element("div", "admin-actions");  
-
-        if (book.cover_path) {  
-
-            try {  
-
-                const im = element("img");  
-
-                im.src = await signedUrl(book.cover_path);  
-                im.alt = "Capa de " + book.title;  
-
-                im.style.cssText =  
-                    "width:70px;height:95px;object-fit:cover;float:left;margin:0 12px 8px 0";  
-
-                info.appendChild(im);  
-
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-
-        info.append(  
-            element("h3", "", book.title),  
-            element("p", "", "Categoria: " + book.category),  
-            element(  
-                "p",  
-                "admin-status",  
-                book.is_published  
-                    ? "Estado: Publicado"  
-                    : "Estado: Rascunho"  
-            )  
-        );  
-
-        actions.append(  
-            button(  
-                book.is_published  
-                    ? "Retirar publicação"  
-                    : "Publicar",  
-                "admin-button secondary",  
-                () => toggleBook(book)  
-            ),  
-
-            button(  
-                "Eliminar",  
-                "admin-button danger",  
-                () => deleteBook(book)  
-            )  
-        );  
-
-        item.append(info, actions);  
-        bookList.appendChild(item);  
-    }  
-}  
-
-
-// =====================================  
-// GUARDAR LIVROS  
-// =====================================  
-
-bookForm.addEventListener("submit", async ev => {  
-
-    ev.preventDefault();  
-    clearMsg();  
-
-    const title = $("bookTitle").value.trim();  
-    const author = $("bookAuthor").value.trim();  
-    const description = $("bookDescription").value.trim();  
-    const category = $("bookCategory").value;  
-    const file = $("bookFile").files[0];  
-
-    const validation = validatePDF(file);  
-
-    if (validation) {  
-        msg(validation, "error");  
-        return;  
-    }  
-
-    saveBook.disabled = true;  
-    saveBook.textContent = "A carregar e criar capa...";  
-
-    let pdfPath = null;  
-    let coverPath = null;  
-
-    try {  
-
-        const coverBlob = await makeBookCover(file);  
-
-        pdfPath = await upload(  
-            file,  
-            "books",  
-            "application/pdf"  
-        );  
-
-        const coverFile = new File(  
-            [coverBlob],  
-            safeName(file.name.replace(/\.pdf$/i, "")) + ".jpg",  
-            { type: "image/jpeg" }  
-        );  
-
-        coverPath = await upload(  
-            coverFile,  
-            "covers/books",  
-            "image/jpeg"  
-        );  
-
-        const { error } = await supabaseClient  
-            .from("books")  
-            .insert({  
-                title,  
-                author: author || null,  
-                description: description || null,  
-                category,  
-                file_path: pdfPath,  
-                cover_path: coverPath,  
-                is_published: false,  
-                created_by: user.id  
-            });  
-
-        if (error) throw error;  
-
-        bookForm.reset();  
-
-        $("bookPreview").hidden = true;  
-
-        if (bookPreviewUrl) {  
-            URL.revokeObjectURL(bookPreviewUrl);  
-            bookPreviewUrl = null;  
-        }  
-
-        msg("Livro guardado com a capa automática. Já podes publicá-lo.");  
-
-        await loadBooks();  
-
-    } catch (e) {  
-
-        if (pdfPath) {  
-            try { await removeFile(pdfPath); } catch (_) {}  
-        }  
-
-        if (coverPath) {  
-            try { await removeFile(coverPath); } catch (_) {}  
-        }  
-
-        msg("Erro ao guardar livro: " + e.message, "error");  
-
-    } finally {  
-
-        saveBook.disabled = false;  
-        saveBook.textContent = "Carregar e guardar livro";  
-
-    }  
-
-});  
-
-
-// =====================================  
-// PUBLICAR / RETIRAR LIVROS  
-// =====================================  
-
-async function toggleBook(book) {  
-
-    const { error } = await supabaseClient  
-        .from("books")  
-        .update({  
-            is_published: !book.is_published  
-        })  
-        .eq("id", book.id);  
-
-    if (error) {  
-        msg("Erro ao alterar publicação: " + error.message, "error");  
-        return;  
-    }  
-
-    msg(  
-        book.is_published  
-            ? "Publicação retirada."  
-            : "Livro publicado."  
-    );  
-
-    await loadBooks();  
-}  
-
-
-// =====================================  
-// ELIMINAR LIVROS  
-// =====================================  
-
-async function deleteBook(book) {  
-
-    if (!confirm(  
-        'Eliminar "' + book.title + '" e os respectivos ficheiros?'  
-    )) return;  
-
-    const { error } = await supabaseClient  
-        .from("books")  
-        .delete()  
-        .eq("id", book.id);  
-
-    if (error) {  
-        msg("Erro ao eliminar livro: " + error.message, "error");  
-        return;  
-    }  
-
-    for (const p of [book.file_path, book.cover_path]) {  
-
-        if (p) {  
-            try {  
-                await removeFile(p);  
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-    }  
-
-    msg("Registo do livro eliminado.");  
-
-    await loadBooks();  
-}  
-
-
-// =====================================  
-// CARREGAR ARTIGOS  
-// =====================================  
-
-async function loadArticles() {  
-
-    articleList.textContent = "A carregar artigos...";  
-
-    const { data, error } = await supabaseClient  
-        .from("contents")  
-        .select("*")  
-        .order("created_at", { ascending: false });  
-
-    if (error) {  
-
-        articleList.textContent =  
-            "Não foi possível carregar os artigos.";  
-
-        msg("Erro nos artigos: " + error.message, "error");  
-        return;  
-    }  
-
-    articleList.replaceChildren();  
-
-    if (!data?.length) {  
-
-        articleList.textContent =  
-            "Ainda não existem artigos registados.";  
-
-        return;  
-    }  
-
-    for (const a of data) {  
-
-        const item = element("article", "admin-item");  
-        const info = element("div");  
-        const actions = element("div", "admin-actions");  
-
-        if (a.image_path) {  
-
-            try {  
-
-                const im = element("img");  
-
-                im.src = await signedUrl(a.image_path);  
-                im.alt = "Fotografia de " + a.title;  
-
-                im.style.cssText =  
-                    "width:90px;height:65px;object-fit:cover;float:left;margin:0 12px 8px 0";  
-
-                info.appendChild(im);  
-
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-
-        info.append(  
-            element("h3", "", a.title),  
-
-            element(  
-                "p",  
-                "",  
-                "Categoria: " + (a.category || "Sem categoria")  
-            ),  
-
-            element(  
-                "p",  
-                "admin-status",  
-                a.is_published  
-                    ? "Estado: Publicado"  
-                    : "Estado: Rascunho"  
-            ),  
-
-            element(  
-                "p",  
-                "admin-status",  
-                a.file_path  
-                    ? "PDF anexado"  
-                    : "Sem PDF anexado"  
-            )  
-        );  
-
-        actions.append(  
-            button(  
-                "Editar",  
-                "admin-button secondary",  
-                () => editArticle(a)  
-            ),  
-
-            button(  
-                a.is_published  
-                    ? "Retirar publicação"  
-                    : "Publicar",  
-                "admin-button",  
-                () => toggleArticle(a)  
-            ),  
-
-            button(  
-                "Eliminar",  
-                "admin-button danger",  
-                () => deleteArticle(a)  
-            )  
-        );  
-
-        item.append(info, actions);  
-        articleList.appendChild(item);  
-    }  
-}  
-
-
-// =====================================  
-// LIMPAR FORMULÁRIO DE ARTIGOS  
-// =====================================  
-
-function resetArticle() {  
-
-    articleForm.reset();  
-
-    $("articleId").value = "";  
-
-    editing = null;  
-    existingArticleImage = null;  
-
-    currentFile.hidden = true;  
-    currentFile.textContent = "";  
-
-    $("articleImagePreview").hidden = true;  
-
-    saveArticle.textContent =  
-        "Guardar artigo como rascunho";  
-
-    cancelEdit.hidden = true;  
-
-    if (articleImagePreviewUrl) {  
-
-        URL.revokeObjectURL(articleImagePreviewUrl);  
-
-        articleImagePreviewUrl = null;  
-    }  
-}  
-
-
-// =====================================  
-// EDITAR ARTIGOS  
-// =====================================  
-
-function editArticle(a) {  
-
-    editing = a;  
-    existingArticleImage = a.image_path || null;  
-
-    $("articleId").value = a.id;  
-    $("articleTitle").value = a.title || "";  
-    $("articleDescription").value = a.description || "";  
-    $("articleCategory").value = a.category || "";  
-    $("articleContent").value = a.content || "";  
-
-    currentFile.textContent = a.file_path  
-        ? "Este artigo já tem PDF. Se seleccionares outro, será substituído."  
-        : "Este artigo não tem PDF anexado.";  
-
-    currentFile.hidden = false;  
-
-    if (a.image_path) {  
-
-        signedUrl(a.image_path)  
-            .then(url => {  
-                $("articlePreviewImage").src = url;  
-                $("articleImagePreview").hidden = false;  
-            })  
-            .catch(e => console.warn(e));  
-
-    } else {  
-
-        $("articleImagePreview").hidden = true;  
-    }  
-
-    saveArticle.textContent = "Guardar alterações";  
-
-    cancelEdit.hidden = false;  
-
-    $("artigos").scrollIntoView({  
-        behavior: "smooth"  
-    });  
-
-    msg("A editar: " + a.title, "info");  
-}  
-
-
-// =====================================  
-// CANCELAR EDIÇÃO  
-// =====================================  
-
-cancelEdit.addEventListener("click", () => {  
-
-    resetArticle();  
-    clearMsg();  
-
-});  
-
-
-// =====================================  
-// GUARDAR / ACTUALIZAR ARTIGOS  
-// =====================================  
-
-articleForm.addEventListener("submit", async ev => {  
-
-    ev.preventDefault();  
-    clearMsg();  
-
-    const wasEditing = !!editing;  
-    const articleBeingEdited = editing;  
-
-    const title = $("articleTitle").value.trim();  
-    const description = $("articleDescription").value.trim();  
-    const category = $("articleCategory").value;  
-    const content = $("articleContent").value.trim();  
-
-    const pdf = $("articleFile").files[0];  
-    const image = $("articleImage").files[0];  
-
-    if (!title || !category || !content) {  
-
-        msg(  
-            "Preenche o título, a categoria e o texto integral.",  
-            "error"  
-        );  
-
-        return;  
-    }  
-
-    const pe = pdf ? validatePDF(pdf) : null;  
-    const ie = image ? validateImage(image) : null;  
-
-    if (pe || ie) {  
-        msg(pe || ie, "error");  
-        return;  
-    }  
-
-    saveArticle.disabled = true;  
-    saveArticle.textContent = "A guardar artigo...";  
-
-    let newPdf = null;  
-    let newImage = null;  
-
-    try {  
-
-        let filePath = wasEditing  
-            ? articleBeingEdited.file_path  
-            : null;  
-
-        let imagePath = wasEditing  
-            ? articleBeingEdited.image_path  
-            : null;  
-
-        if (pdf) {  
-
-            newPdf = await upload(  
-                pdf,  
-                "articles",  
-                "application/pdf"  
-            );  
-
-            filePath = newPdf;  
-        }  
-
-        if (image) {  
-
-            newImage = await upload(  
-                image,  
-                "covers/articles",  
-                image.type  
-            );  
-
-            imagePath = newImage;  
-        }  
-
-        const payload = {  
-            title,  
-            description: description || null,  
-            category,  
-            content,  
-            file_path: filePath,  
-            image_path: imagePath,  
-            created_by: user.id  
-        };  
-
-        const result = wasEditing  
-            ? await supabaseClient  
-                .from("contents")  
-                .update(payload)  
-                .eq("id", articleBeingEdited.id)  
-            : await supabaseClient  
-                .from("contents")  
-                .insert({  
-                    ...payload,  
-                    is_published: false  
-                });  
-
-        if (result.error) throw result.error;  
-
-        if (  
-            wasEditing &&  
-            pdf &&  
-            articleBeingEdited.file_path  
-        ) {  
-            try {  
-                await removeFile(articleBeingEdited.file_path);  
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-
-        if (  
-            wasEditing &&  
-            image &&  
-            articleBeingEdited.image_path  
-        ) {  
-            try {  
-                await removeFile(articleBeingEdited.image_path);  
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-
-        msg(  
-            wasEditing  
-                ? "Artigo actualizado com sucesso."  
-                : "Artigo guardado como rascunho."  
-        );  
-
-        resetArticle();  
-
-        await loadArticles();  
-
-    } catch (e) {  
-
-        if (newPdf) {  
-            try {  
-                await removeFile(newPdf);  
-            } catch (_) {}  
-        }  
-
-        if (newImage) {  
-            try {  
-                await removeFile(newImage);  
-            } catch (_) {}  
-        }  
-
-        msg(  
-            "Erro ao guardar artigo: " + e.message,  
-            "error"  
-        );  
-
-    } finally {  
-
-        saveArticle.disabled = false;  
-
-        saveArticle.textContent = wasEditing  
-            ? "Guardar alterações"  
-            : "Guardar artigo como rascunho";  
-
-    }  
-
-});  
-
-
-// =====================================  
-// PUBLICAR / RETIRAR ARTIGOS  
-// =====================================  
-
-async function toggleArticle(a) {  
-
-    const { error } = await supabaseClient  
-        .from("contents")  
-        .update({  
-            is_published: !a.is_published  
-        })  
-        .eq("id", a.id);  
-
-    if (error) {  
-
-        msg(  
-            "Erro ao alterar publicação: " + error.message,  
-            "error"  
-        );  
-
-        return;  
-    }  
-
-    msg(  
-        a.is_published  
-            ? "Publicação retirada."  
-            : "Artigo publicado."  
-    );  
-
-    await loadArticles();  
-}  
-
-
-// =====================================  
-// ELIMINAR ARTIGOS  
-// =====================================  
-
-async function deleteArticle(a) {  
-
-    if (!confirm(  
-        'Eliminar o artigo "' +  
-        a.title +  
-        '" e os ficheiros associados?'  
-    )) return;  
-
-    const { error } = await supabaseClient  
-        .from("contents")  
-        .delete()  
-        .eq("id", a.id);  
-
-    if (error) {  
-
-        msg(  
-            "Erro ao eliminar artigo: " + error.message,  
-            "error"  
-        );  
-
-        return;  
-    }  
-
-    for (const p of [a.file_path, a.image_path]) {  
-
-        if (p) {  
-            try {  
-                await removeFile(p);  
-            } catch (e) {  
-                console.warn(e);  
-            }  
-        }  
-    }  
-
-    msg("Artigo eliminado.");  
-
-    await loadArticles();  
-}  
-
-
-// =====================================  
-// TERMINAR SESSÃO  
-// =====================================  
-
-logout.addEventListener("click", async () => {  
-
-    logout.disabled = true;  
-
-    const { error } = await supabaseClient.auth.signOut();  
-
-    if (error) {  
-
-        msg(  
-            "Não foi possível terminar sessão: " + error.message,  
-            "error"  
-        );  
-
-        logout.disabled = false;  
-
-        return;  
-    }  
-
-    location.href = "./login.html";  
-});  
-
-
-// =====================================  
-// INICIALIZAR PAINEL  
-// =====================================  
-
-(async () => {  
-
-    try {  
-
-        if (await verifyAdmin()) {  
-
-            await Promise.all([  
-                loadBooks(),  
-                loadArticles()  
-            ]);  
-
-        }  
-
-    } catch (e) {  
-
-        console.error("ERRO NA ADMINISTRAÇÃO:", e);  
-
-        msg(  
-            "Erro ao iniciar o painel: " + e.message,  
-            "error"  
-        );  
-
-    }  
-
-})();
-
+function editCourse(course) {
+    editingCourse = course;
+
+    $("courseId").value = course.id;
+    $("courseTitle").value = course.title || "";
+    $("courseDescription").value = course.description || "";
+    $("courseSyllabus").value = course.syllabus || "";
+    $("courseDuration").value = course.duration || "";
+    $("coursePrice").value = course.price ?? "";
+
+    $("courseCover").value = "";
+
+    saveCourseButton.textContent = "Guardar alterações";
+    cancelCourseEdit.hidden = false;
+
+    $("cursos").scrollIntoView({ behavior: "smooth" });
+}
+
+function resetCourseForm() {
+    courseForm.reset();
+    $("courseId").value = "";
+    editingCourse = null;
+
+    saveCourseButton.textContent = "Guardar curso";
+    cancelCourseEdit.hidden = true;
+}
+
+cancelCourseEdit.addEventListener("click", resetCourseForm);
+
+courseForm.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    clearMsg();
+
+    const title = $("courseTitle").value.trim();
+    const description = $("courseDescription").value.trim();
+    const syllabus = $("courseSyllabus").value.trim();
+    const duration = $("courseDuration").value.trim();
+    const price = Number($("coursePrice").value);
+    const cover = $("courseCover").files[0];
+
+    if (!title || !Number.isFinite(price) || price < 0) {
+        msg("Verifica o título e o preço do curso.", "error");
+        return;
+    }
+
+    saveCourseButton.disabled = true;
+    saveCourseButton.textContent = "A guardar curso...";
+
+    let newCoverPath = null;
+
+    try {
+        let coverPath = editingCourse?.cover_path || null;
+
+        if (cover) {
+            const imageError = validateImage(cover);
+            if (imageError) throw new Error(imageError);
+
+            newCoverPath = await upload(
+                cover,
+                "covers/courses",
+                cover.type
+            );
+
+            coverPath = newCoverPath;
+        }
+
+        const payload = {
+            title,
+            description: description || null,
+            syllabus: syllabus || null,
+            duration: duration || null,
+            price,
+            currency: "AOA",
+            cover_path: coverPath,
+            created_by: user.id
+        };
+
+        const result = editingCourse
+            ? await supabaseClient
+                .from("courses")
+                .update(payload)
+                .eq("id", editingCourse.id)
+            : await supabaseClient
+                .from("courses")
+                .insert({
+                    ...payload,
+                    is_published: false
+                });
+
+        if (result.error) throw result.error;
+
+        if (cover && editingCourse?.cover_path) {
+            await removeFile(editingCourse.cover_path)
+                .catch(console.warn);
+        }
+
+        resetCourseForm();
+
+        msg("Curso guardado com sucesso.");
+        await loadCourses();
+
+    } catch (e) {
+        if (newCoverPath) {
+            await removeFile(newCoverPath).catch(() => {});
+        }
+
+        msg("Erro ao guardar curso: " + e.message, "error");
+
+    } finally {
+        saveCourseButton.disabled = false;
+
+        if (!editingCourse) {
+            saveCourseButton.textContent = "Guardar curso";
+        } else {
+            saveCourseButton.textContent = "Guardar alterações";
+        }
+    }
 });
+
+async function toggleCourse(course) {
+    const { error } = await supabaseClient
+        .from("courses")
+        .update({
+            is_published: !course.is_published
+        })
+        .eq("id", course.id);
+
+    if (error) {
+        msg("Erro ao publicar curso: " + error.message, "error");
+        return;
+    }
+
+    msg(
+        course.is_published
+            ? "Publicação do curso retirada."
+            : "Curso publicado."
+    );
+
+    await loadCourses();
+}
+
+async function deleteCourse(course) {
+    if (!confirm(
+        'Eliminar "' + course.title +
+        '"? As inscrições e os registos associados também poderão ser eliminados.'
+    )) return;
+
+    const { error } = await supabaseClient
+        .from("courses")
+        .delete()
+        .eq("id", course.id);
+
+    if (error) {
+        msg("Erro ao eliminar curso: " + error.message, "error");
+        return;
+    }
+
+    if (course.cover_path) {
+        await removeFile(course.cover_path).catch(console.warn);
+    }
+
+    msg("Curso eliminado.");
+    await loadCourses();
+}
+
+
+// =====================================================
+// 2. MÉTODOS DE PAGAMENTO
+// =====================================================
+
+const paymentSettingsForm = $("paymentSettingsForm");
+const paymentSettingsList = $("paymentSettingsList");
+
+async function loadPaymentSettings() {
+    paymentSettingsList.textContent = "A carregar métodos...";
+
+    const { data, error } = await supabaseClient
+        .from("payment_settings")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        paymentSettingsList.textContent = error.message;
+        msg("Erro nos métodos de pagamento: " + error.message, "error");
+        return;
+    }
+
+    paymentSettingsList.replaceChildren();
+
+    if (!data?.length) {
+        paymentSettingsList.textContent = "Nenhum método configurado.";
+        return;
+    }
+
+    for (const p of data) {
+        const item = element("article", "admin-item");
+        const info = element("div");
+        const actions = element("div", "admin-actions");
+
+        info.append(
+            element("h3", "", p.provider),
+            element(
+                "p", "",
+                p.method === "bank_transfer"
+                    ? "Transferência bancária"
+                    : "Multicaixa Express"
+            ),
+            element("p", "", "Titular: " + (p.account_holder || "Não indicado")),
+            element("p", "", "IBAN: " + (p.iban || "Não indicado")),
+            element("p", "", "Conta: " + (p.account_number || "Não indicado")),
+            element("p", "", "Telefone: " + (p.phone_number || "Não indicado")),
+            element(
+                "p",
+                "admin-status",
+                p.is_active ? "Método activo" : "Método desactivado"
+            )
+        );
+
+        actions.append(
+            button("Editar", "admin-button secondary",
+                () => editPaymentSetting(p)),
+
+            button(
+                p.is_active ? "Desactivar" : "Activar",
+                "admin-button",
+                () => togglePaymentSetting(p)
+            )
+        );
+
+        item.append(info, actions);
+        paymentSettingsList.appendChild(item);
+    }
+}
+
+function editPaymentSetting(p) {
+    $("paymentMethod").value = p.method;
+    $("paymentProvider").value = p.provider;
+    $("paymentHolder").value = p.account_holder || "";
+    $("paymentIBAN").value = p.iban || "";
+    $("paymentAccount").value = p.account_number || "";
+    $("paymentPhone").value = p.phone_number || "";
+    $("paymentInstructions").value = p.instructions || "";
+    $("paymentActive").checked = p.is_active;
+
+    paymentSettingsForm.dataset.editing = p.id;
+
+    $("savePaymentButton").textContent = "Guardar alterações";
+
+    $("pagamentos").scrollIntoView({ behavior: "smooth" });
+}
+
+paymentSettingsForm.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    clearMsg();
+
+    const id = paymentSettingsForm.dataset.editing;
+
+    const payload = {
+        method: $("paymentMethod").value,
+        provider: $("paymentProvider").value,
+        account_holder: $("paymentHolder").value.trim() || null,
+        iban: $("paymentIBAN").value.trim() || null,
+        account_number: $("paymentAccount").value.trim() || null,
+        phone_number: $("paymentPhone").value.trim() || null,
+        instructions: $("paymentInstructions").value.trim() || null,
+        is_active: $("paymentActive").checked
+    };
+
+    if (
+        payload.method === "bank_transfer" &&
+        !payload.iban &&
+        !payload.account_number
+    ) {
+        msg("Indica o IBAN ou o número da conta.", "error");
+        return;
+    }
+
+    if (
+        payload.method === "multicaixa_express" &&
+        !payload.phone_number
+    ) {
+        msg("Indica o número do Multicaixa Express.", "error");
+        return;
+    }
+
+    $("savePaymentButton").disabled = true;
+
+    try {
+        const result = id
+            ? await supabaseClient
+                .from("payment_settings")
+                .update(payload)
+                .eq("id", id)
+            : await supabaseClient
+                .from("payment_settings")
+                .insert(payload);
+
+        if (result.error) throw result.error;
+
+        paymentSettingsForm.reset();
+        delete paymentSettingsForm.dataset.editing;
+
+        $("savePaymentButton").textContent =
+            "Guardar método de pagamento";
+
+        msg("Método de pagamento guardado.");
+        await loadPaymentSettings();
+
+    } catch (e) {
+        msg("Erro ao guardar método: " + e.message, "error");
+
+    } finally {
+        $("savePaymentButton").disabled = false;
+    }
+});
+
+async function togglePaymentSetting(p) {
+    const { error } = await supabaseClient
+        .from("payment_settings")
+        .update({ is_active: !p.is_active })
+        .eq("id", p.id);
+
+    if (error) {
+        msg("Erro ao alterar método: " + error.message, "error");
+        return;
+    }
+
+    msg("Estado do método actualizado.");
+    await loadPaymentSettings();
+}
+
+
+// =====================================================
+// 3. INSCRIÇÕES E PAGAMENTOS
+// =====================================================
+
+const enrollmentList = $("enrollmentList");
+
+async function loadEnrollments() {
+    enrollmentList.textContent = "A carregar inscrições...";
+
+    const { data: enrollments, error } = await supabaseClient
+        .from("enrollments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        enrollmentList.textContent = error.message;
+        msg("Erro nas inscrições: " + error.message, "error");
+        return;
+    }
+
+    const { data: courses, error: courseError } = await supabaseClient
+        .from("courses")
+        .select("id,title");
+
+    if (courseError) {
+        msg("Erro ao consultar cursos: " + courseError.message, "error");
+        return;
+    }
+
+    const { data: payments, error: paymentError } = await supabaseClient
+        .from("payments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (paymentError) {
+        msg("Erro ao consultar pagamentos: " + paymentError.message, "error");
+        return;
+    }
+
+    const courseMap = new Map(
+        (courses || []).map(c => [c.id, c.title])
+    );
+
+    enrollmentList.replaceChildren();
+
+    if (!enrollments?.length) {
+        enrollmentList.textContent = "Ainda não existem inscrições.";
+        return;
+    }
+
+    for (const enrollment of enrollments) {
+        const item = element("article", "admin-item");
+        const info = element("div");
+        const actions = element("div", "admin-actions");
+
+        const payment = (payments || []).find(
+            p => p.enrollment_id === enrollment.id
+        );
+
+        info.append(
+            element(
+                "h3", "",
+                courseMap.get(enrollment.course_id) || "Curso"
+            ),
+            element("p", "", "Membro: " + enrollment.user_id),
+            element("p", "", "Estado da inscrição: " + enrollment.status),
+            element(
+                "p", "",
+                payment
+                    ? "Pagamento: " + payment.status +
+                      " | " + payment.amount + " Kz"
+                    : "Sem pagamento registado"
+            )
+        );
+
+        if (payment) {
+            info.append(
+                element("p", "", "Método: " + payment.method)
+            );
+        }
+
+        if (payment?.admin_note) {
+            info.append(
+                element("p", "", "Observação: " + payment.admin_note)
+            );
+        }
+
+        if (payment?.proof_path) {
+            actions.append(
+                button("Ver comprovativo", "admin-button secondary",
+                    async () => {
+                        try {
+                            const url = await signedUrl(payment.proof_path);
+                            window.open(url, "_blank", "noopener");
+                        } catch (e) {
+                            msg("Erro ao abrir comprovativo: " + e.message, "error");
+                        }
+                    })
+            );
+        }
+
+        if (payment?.status === "pending") {
+            actions.append(
+                button("Aprovar pagamento", "admin-button",
+                    () => approvePayment(payment, enrollment)),
+
+                button("Rejeitar pagamento", "admin-button danger",
+                    () => rejectPayment(payment))
+            );
+        }
+
+        item.append(info, actions);
+        enrollmentList.appendChild(item);
+    }
+}
+
+async function approvePayment(payment, enrollment) {
+    if (!confirm("Confirmas que recebeste este pagamento?")) return;
+
+    try {
+        // Registar aprovação do pagamento.
+        const { error: paymentError } = await supabaseClient
+            .from("payments")
+            .update({
+                status: "approved",
+                validated_by: user.id,
+                validated_at: new Date().toISOString()
+            })
+            .eq("id", payment.id)
+            .eq("status", "pending");
+
+        if (paymentError) throw paymentError;
+
+        // Actualizar o estado da inscrição.
+        const { error: enrollmentError } = await supabaseClient
+            .from("enrollments")
+            .update({ status: "approved" })
+            .eq("id", enrollment.id);
+
+        if (enrollmentError) throw enrollmentError;
+
+        // Conceder acesso ao curso.
+        const { error: accessError } = await supabaseClient
+            .from("course_access")
+            .upsert({
+                enrollment_id: enrollment.id,
+                user_id: enrollment.user_id,
+                course_id: enrollment.course_id,
+                granted_by: user.id
+            }, {
+                onConflict: "enrollment_id"
+            });
+
+        if (accessError) throw accessError;
+
+        msg("Pagamento aprovado e acesso ao curso concedido.");
+
+        await Promise.all([
+            loadEnrollments(),
+            loadMembers()
+        ]);
+
+    } catch (e) {
+        msg(
+            "Erro ao concluir aprovação: " + e.message +
+            ". Verifica os registos antes de repetir a operação.",
+            "error"
+        );
+    }
+}
+
+async function rejectPayment(payment) {
+    const note = prompt("Indica o motivo da rejeição:");
+
+    if (note === null) return;
+
+    const { error } = await supabaseClient
+        .from("payments")
+        .update({
+            status: "rejected",
+            admin_note: note,
+            validated_by: user.id,
+            validated_at: new Date().toISOString()
+        })
+        .eq("id", payment.id)
+        .eq("status", "pending");
+
+    if (error) {
+        msg("Erro ao rejeitar pagamento: " + error.message, "error");
+        return;
+    }
+
+    msg("Pagamento rejeitado.");
+    await loadEnrollments();
+}
+
+
+// =====================================================
+// 4. GESTÃO DE MEMBROS E ACESSOS
+// =====================================================
+
+const memberList = $("memberList");
+
+async function loadMembers() {
+    memberList.textContent = "A carregar membros...";
+
+    const { data: members, error } = await supabaseClient
+        .from("profiles")
+        .select("id,full_name,role")
+        .order("full_name");
+
+    if (error) {
+        memberList.textContent = error.message;
+        msg("Erro ao carregar membros: " + error.message, "error");
+        return;
+    }
+
+    const { data: accesses, error: accessError } = await supabaseClient
+        .from("course_access")
+        .select("*");
+
+    if (accessError) {
+        memberList.textContent = accessError.message;
+        return;
+    }
+
+    const { data: courses, error: coursesError } = await supabaseClient
+        .from("courses")
+        .select("id,title");
+
+    if (coursesError) {
+        msg("Erro ao consultar cursos: " + coursesError.message, "error");
+        return;
+    }
+
+    const courseMap = new Map(
+        (courses || []).map(c => [c.id, c.title])
+    );
+
+    memberList.replaceChildren();
+
+    for (const member of members || []) {
+        if (member.role === "admin") continue;
+
+        const item = element("article", "admin-item");
+        const info = element("div");
+        const actions = element("div", "admin-actions");
+
+        const memberAccess = (accesses || []).filter(
+            a => a.user_id === member.id
+        );
+
+        info.append(
+            element("h3", "", member.full_name || "Membro"),
+            element("p", "", "ID: " + member.id),
+            element("p", "", "Cursos com acesso: " + memberAccess.length)
+        );
+
+        for (const access of memberAccess) {
+            info.append(
+                element(
+                    "p",
+                    "admin-status",
+                    courseMap.get(access.course_id) || "Curso"
+                )
+            );
+
+            actions.append(
+                button("Revogar acesso", "admin-button danger", async () => {
+                    if (!confirm("Revogar o acesso deste membro ao curso?")) {
+                        return;
+                    }
+
+                    const { error } = await supabaseClient
+                        .from("course_access")
+                        .delete()
+                        .eq("id", access.id);
+
+                    if (error) {
+                        msg("Erro ao revogar acesso: " + error.message, "error");
+                        return;
+                    }
+
+                    msg("Acesso revogado.");
+                    await loadMembers();
+                })
+            );
+        }
+
+        item.append(info, actions);
+        memberList.appendChild(item);
+    }
+
+    if (!memberList.children.length) {
+        memberList.textContent = "Ainda não existem membros registados.";
+    }
+}
