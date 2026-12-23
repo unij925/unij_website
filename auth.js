@@ -4,6 +4,7 @@ async function registarMembro(nome, email, password) {
     email,
     password,
     options: {
+      emailRedirectTo: 'https://unij925.github.io/unij_website/login.html',
       data: {
         full_name: nome
       }
@@ -37,7 +38,7 @@ async function terminarSessao() {
     throw error;
   }
 
-  window.location.href = 'login.html';
+  window.location.href = './login.html';
 }
 
 async function obterMembro() {
@@ -54,7 +55,7 @@ async function protegerPagina() {
   const utilizador = await obterMembro();
 
   if (!utilizador) {
-    window.location.href = 'login.html';
+    window.location.href = './login.html';
     return null;
   }
 
@@ -65,7 +66,7 @@ async function verificarAdministrador() {
   const utilizador = await obterMembro();
 
   if (!utilizador) {
-    window.location.href = 'login.html';
+    window.location.href = './login.html';
     return false;
   }
 
@@ -75,8 +76,8 @@ async function verificarAdministrador() {
     .eq('id', utilizador.id)
     .single();
 
-  if (error || data.role !== 'admin') {
-    window.location.href = 'index.html';
+  if (error || !data || data.role !== 'admin') {
+    window.location.href = './membros.html';
     return false;
   }
 
