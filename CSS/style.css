@@ -808,3 +808,14 @@ main.container > section h2 {
 #articleGrid .article-body {
     background: #fff;
 }
+
+.unij-logo {
+  color: #111114;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.unij-logo span {
+  color: #b5122b;
+}
