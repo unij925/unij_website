@@ -762,3 +762,49 @@ main.container > section h2 {
         gap: 8px;
     }
 }
+/* ARTIGOS DA PÁGINA PRINCIPAL */
+
+#articleGrid .article-card {
+    background: #fff;
+    border: none;
+    box-shadow: none;
+}
+
+#articleGrid .article-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+#articleGrid .article-art {
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+#articleGrid .article-art img,
+#articleGrid .article-cover-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none !important;
+    outline: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#articleGrid .article-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    font-family: var(--serif);
+    font-size: 38px;
+    background: #f7f6f5;
+}
+
+#articleGrid .article-body {
+    background: #fff;
+}
