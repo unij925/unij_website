@@ -27,13 +27,130 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dialogContent = $("memberDialogContent");
     const dialogPdf = $("memberDialogPdf");
 
+    const BUCKET = "unij-private";
+    const PER_PAGE = 8;
+
     let currentArticleFilter = "todos";
     let currentBookFilter = "todos";
+
+    let currentArticlePage = 1;
+    let currentBookPage = 1;
 
     let articles = [];
     let books = [];
 
-    const BUCKET = "unij-private";
+
+    // ======================================
+    // PAGINAÇÃO
+    // ======================================
+
+    const articlePagination = document.createElement("div");
+    articlePagination.className = "member-pagination";
+
+    articleGrid.insertAdjacentElement(
+        "afterend",
+        articlePagination
+    );
+
+    const bookPagination = document.createElement("div");
+    bookPagination.className = "member-pagination";
+
+    shelfBooks.insertAdjacentElement(
+        "afterend",
+        bookPagination
+    );
+
+    const paginationStyle = document.createElement("style");
+
+    paginationStyle.textContent = `
+        .member-pagination {
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:8px;
+            margin:25px 0 35px;
+        }
+
+        .member-pagination button {
+            min-width:38px;
+            height:38px;
+            padding:0 12px;
+            border:1px solid #ddd;
+            border-radius:6px;
+            background:#fff;
+            color:#333;
+            cursor:pointer;
+            font-size:13px;
+        }
+
+        .member-pagination button.active {
+            background:#b5122b;
+            border-color:#b5122b;
+            color:#fff;
+        }
+
+        .member-pagination button:disabled {
+            opacity:.4;
+            cursor:not-allowed;
+        }
+
+        .member-pagination button:hover:not(:disabled) {
+            border-color:#b5122b;
+        }
+    `;
+
+    document.head.appendChild(paginationStyle);
+
+
+    function renderPagination(container, currentPage, totalPages, onPageChange) {
+
+        container.replaceChildren();
+
+        if (totalPages <= 1) return;
+
+        const previous = document.createElement("button");
+
+        previous.textContent = "← Anterior";
+        previous.disabled = currentPage === 1;
+
+        previous.addEventListener("click", () => {
+            onPageChange(currentPage - 1);
+        });
+
+        container.appendChild(previous);
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const button = document.createElement("button");
+
+            button.textContent = i;
+
+            if (i === currentPage) {
+                button.classList.add("active");
+                button.setAttribute("aria-current", "page");
+            }
+
+            button.addEventListener("click", () => {
+                onPageChange(i);
+            });
+
+            container.appendChild(button);
+
+        }
+
+        const next = document.createElement("button");
+
+        next.textContent = "Seguinte →";
+        next.disabled = currentPage === totalPages;
+
+        next.addEventListener("click", () => {
+            onPageChange(currentPage + 1);
+        });
+
+        container.appendChild(next);
+
+    }
 
 
     // ======================================
@@ -182,11 +299,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .single();
 
         if (profileError) {
+
             console.error("Erro ao carregar perfil:", profileError);
+
             memberName.textContent = "Olá, " + user.email;
+
         } else {
+
             memberName.textContent =
                 "Olá, " + (profile.full_name || user.email);
+
         }
 
         return user;
@@ -339,9 +461,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                     image.src = url;
                 })
                 .catch(error => {
+
                     console.warn("Capa indisponível:", error);
+
                     image.remove();
                     art.classList.remove("has-photo");
+
                 });
 
         }
@@ -357,11 +482,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         title.textContent = article.title;
 
         const description = document.createElement("p");
+
         description.textContent =
             article.description ||
             "Consulte este artigo e aprofunde os seus conhecimentos.";
 
         const button = document.createElement("button");
+
         button.type = "button";
         button.className = "member-read-more";
         button.textContent = "Ler artigo →";
@@ -380,37 +507,53 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
     // ======================================
-    // FILTRAR ARTIGOS
+    // FILTRAR E PAGINAR ARTIGOS
     // ======================================
 
     function filterArticles() {
 
         const term = norm(articleSearch.value);
 
-        let visible = 0;
+        const allCards = Array.from(
+            articleGrid.querySelectorAll(".member-article-card")
+        );
 
-        articleGrid.querySelectorAll(".member-article-card")
-            .forEach(card => {
+        const matchingCards = allCards.filter(card => {
 
-                const matchesCategory =
-                    currentArticleFilter === "todos" ||
-                    card.dataset.category === currentArticleFilter;
+            const matchesCategory =
+                currentArticleFilter === "todos" ||
+                card.dataset.category === currentArticleFilter;
 
-                const matchesSearch = norm(
-                    card.dataset.search + " " + card.textContent
-                ).includes(term);
+            const matchesSearch = norm(
+                card.dataset.search + " " + card.textContent
+            ).includes(term);
 
-                const show = matchesCategory && matchesSearch;
+            return matchesCategory && matchesSearch;
 
-                card.hidden = !show;
+        });
 
-                if (show) visible++;
+        const total = matchingCards.length;
 
-            });
+        const totalPages = Math.ceil(total / PER_PAGE);
 
-        articleEmpty.hidden = visible !== 0;
+        currentArticlePage = Math.min(
+            currentArticlePage,
+            Math.max(1, totalPages)
+        );
 
-        if (visible === 0) {
+        const start = (currentArticlePage - 1) * PER_PAGE;
+
+        const visibleCards = new Set(
+            matchingCards.slice(start, start + PER_PAGE)
+        );
+
+        allCards.forEach(card => {
+            card.hidden = !visibleCards.has(card);
+        });
+
+        articleEmpty.hidden = total !== 0;
+
+        if (total === 0) {
 
             articleEmpty.textContent = articles.length
                 ? "Não encontrámos artigos com esses termos. Experimente outra pesquisa."
@@ -418,10 +561,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         }
 
+        renderPagination(
+            articlePagination,
+            currentArticlePage,
+            totalPages,
+            page => {
+                currentArticlePage = page;
+                filterArticles();
+            }
+        );
+
     }
 
 
-    articleSearch.addEventListener("input", filterArticles);
+    articleSearch.addEventListener("input", () => {
+
+        currentArticlePage = 1;
+        filterArticles();
+
+    });
+
 
     articleFilters.forEach(button => {
 
@@ -431,6 +590,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 button.dataset.memberArticleFilter === "todos"
                     ? "todos"
                     : articleSlug(button.dataset.memberArticleFilter);
+
+            currentArticlePage = 1;
 
             articleFilters.forEach(item => {
 
@@ -481,6 +642,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         });
 
+        currentArticlePage = 1;
         filterArticles();
 
     }
@@ -521,8 +683,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                     image.src = url;
                 })
                 .catch(error => {
+
                     console.warn("Capa indisponível:", error);
+
                     cover.textContent = "UNIJ · BIBLIOTECA JURÍDICA";
+
                 });
 
         } else {
@@ -536,6 +701,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const category = document.createElement("span");
         category.className = "member-book-category";
+
         category.textContent =
             bookCategoryName(book.category).toUpperCase();
 
@@ -543,11 +709,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         title.textContent = book.title;
 
         const description = document.createElement("p");
+
         description.textContent =
             book.description ||
             "Obra de " + (book.author || "autor não indicado") + ".";
 
         const link = document.createElement("a");
+
         link.className = "member-book-download";
         link.href = "#";
         link.textContent = "Preparar PDF ↓";
@@ -575,6 +743,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } catch (error) {
 
                 console.error("Erro ao preparar PDF:", error);
+
                 link.textContent = "PDF indisponível";
 
             }
@@ -591,46 +760,62 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
     // ======================================
-    // FILTRAR LIVROS
+    // FILTRAR E PAGINAR LIVROS
     // ======================================
 
     function filterBooks() {
 
         const term = norm(shelfSearch.value);
 
-        let visible = 0;
+        const allCards = Array.from(
+            shelfBooks.querySelectorAll(".member-book")
+        );
 
-        shelfBooks.querySelectorAll(".member-book")
-            .forEach(card => {
+        const matchingCards = allCards.filter(card => {
 
-                const category = card.dataset.category;
+            const category = card.dataset.category;
 
-                const categoryOK =
-                    currentBookFilter === "todos" ||
-                    category === currentBookFilter;
+            const categoryOK =
+                currentBookFilter === "todos" ||
+                category === currentBookFilter;
 
-                const searchOK = norm(
-                    card.dataset.search + " " + card.textContent
-                ).includes(term);
+            const searchOK = norm(
+                card.dataset.search + " " + card.textContent
+            ).includes(term);
 
-                const show = categoryOK && searchOK;
+            return categoryOK && searchOK;
 
-                card.hidden = !show;
+        });
 
-                if (show) visible++;
+        const total = matchingCards.length;
 
-            });
+        const totalPages = Math.ceil(total / PER_PAGE);
 
-        shelfEmpty.hidden = visible !== 0;
+        currentBookPage = Math.min(
+            currentBookPage,
+            Math.max(1, totalPages)
+        );
+
+        const start = (currentBookPage - 1) * PER_PAGE;
+
+        const visibleCards = new Set(
+            matchingCards.slice(start, start + PER_PAGE)
+        );
+
+        allCards.forEach(card => {
+            card.hidden = !visibleCards.has(card);
+        });
+
+        shelfEmpty.hidden = total !== 0;
 
         shelfEmpty.textContent = books.length
             ? "Não encontrámos livros com esses termos. Experimente outra pesquisa."
             : "Ainda não existem livros publicados.";
 
         shelfCount.textContent =
-            visible === 1
+            total === 1
                 ? "1 livro encontrado"
-                : visible + " livros encontrados";
+                : total + " livros encontrados";
 
         shelfBooks.querySelectorAll(".member-shelf-category")
             .forEach(section => {
@@ -643,10 +828,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             });
 
+        renderPagination(
+            bookPagination,
+            currentBookPage,
+            totalPages,
+            page => {
+                currentBookPage = page;
+                filterBooks();
+            }
+        );
+
     }
 
 
-    shelfSearch.addEventListener("input", filterBooks);
+    shelfSearch.addEventListener("input", () => {
+
+        currentBookPage = 1;
+        filterBooks();
+
+    });
+
 
     bookFilters.forEach(button => {
 
@@ -656,6 +857,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 button.dataset.memberBookCategory === "todos"
                     ? "todos"
                     : bookSlug(button.dataset.memberBookCategory);
+
+            currentBookPage = 1;
 
             bookFilters.forEach(item => {
 
@@ -709,10 +912,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!groups.has(category)) {
 
                 const section = document.createElement("section");
+
                 section.className = "member-shelf-category";
                 section.dataset.sectionCategory = category;
 
                 const heading = document.createElement("h3");
+
                 heading.textContent =
                     bookCategoryName(book.category).toUpperCase();
 
@@ -731,6 +936,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         });
 
+        currentBookPage = 1;
         filterBooks();
 
     }
@@ -748,10 +954,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
 
             if (typeof terminarSessao === "function") {
+
                 await terminarSessao();
+
             } else {
+
                 await supabaseClient.auth.signOut();
+
                 window.location.replace("./login.html");
+
             }
 
         } catch (error) {
