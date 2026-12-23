@@ -593,3 +593,154 @@ a.shelf-back:hover {
         font-size: 14px;
     }
 }
+/* =====================================
+   ÁREA DE AUTENTICAÇÃO E MEMBROS UNIJ
+===================================== */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 16px;
+    background: var(--paper);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 430px;
+    padding: 38px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 40px rgba(0,0,0,.07);
+    text-align: center;
+}
+
+.auth-box h1 {
+    font-family: var(--serif);
+    font-size: 42px;
+    color: var(--red);
+    margin: 0;
+}
+
+.auth-box > p {
+    color: var(--muted);
+    margin: 5px 0 25px;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--line);
+}
+
+.auth-tabs button {
+    padding: 13px 5px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.auth-tabs button.active {
+    color: var(--red);
+    border-bottom: 3px solid var(--red);
+}
+
+.auth-box form h2 {
+    font-family: var(--serif);
+    font-size: 25px;
+    margin-bottom: 22px;
+}
+
+.auth-box input {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.auth-box form button {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-box form button:hover {
+    background: var(--red-dark);
+}
+
+.auth-box a {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--red);
+    font-size: 12px;
+}
+
+.auth-box [hidden] {
+    display: none !important;
+}
+
+/* ÁREA DE MEMBROS */
+
+.site-header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 84px;
+}
+
+#logoutButton {
+    padding: 11px 16px;
+    background: var(--red);
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+main.container > section {
+    margin: 35px 0;
+    padding: 28px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+main.container > section h1,
+main.container > section h2 {
+    font-family: var(--serif);
+    color: var(--black);
+}
+
+#contentsList article {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+#contentsList article h3 {
+    font-family: var(--serif);
+    color: var(--red);
+}
+
+@media (max-width: 600px) {
+    .auth-box {
+        padding: 27px 20px;
+    }
+
+    .site-header .container {
+        min-height: 70px;
+    }
+
+    main.container > section {
+        padding: 20px;
+    }
+}
