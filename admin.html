@@ -15,16 +15,22 @@
         :root {
             --primary: #b5122b;
             --primary-dark: #8f0e21;
-            --background: #f4f5f7;
-            --surface: #fff;
+            --background: #f5f5f7;
+            --surface: #ffffff;
             --text: #202124;
-            --muted: #6b7280;
-            --border: #e5e7eb;
-            --radius: 12px;
+            --muted: #747780;
+            --border: #e8e8ec;
+            --radius: 13px;
+            --sidebar-width: 245px;
         }
 
         * {
             box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 25px;
         }
 
         body {
@@ -32,6 +38,7 @@
             background: var(--background);
             color: var(--text);
             font-family: Arial, sans-serif;
+            overflow-x: hidden;
         }
 
         button, input, textarea, select {
@@ -42,164 +49,63 @@
             cursor: pointer;
         }
 
+        /* CABEÇALHO */
+
         .admin-header {
+            min-height: 76px;
             background: var(--primary);
             color: white;
-            padding: 18px 24px;
+            padding: 14px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            flex-wrap: wrap;
+            position: relative;
+            z-index: 10;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-brand-mark {
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            background: white;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 19px;
         }
 
         .admin-header h1 {
             margin: 0;
-            font-size: 22px;
+            font-size: 21px;
         }
 
         .admin-header p {
             margin: 5px 0 0;
-            font-size: 13px;
+            font-size: 12px;
             opacity: .85;
         }
 
-        .admin-layout {
-            display: grid;
-            grid-template-columns: 240px minmax(0, 1fr);
-            min-height: calc(100vh - 75px);
-        }
-
-        
-.admin-sidebar {
-    background: white;
-    border-right: 1px solid var(--border);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.admin-sidebar h3 {
-    font-size: 12px;
-    color: var(--muted);
-    text-transform: uppercase;
-    padding: 0 12px;
-    margin: 8px 0;
-}
-
-.admin-sidebar a {
-    display: flex;
-    align-items: center;
-    color: #333;
-    text-decoration: none;
-    padding: 10px 12px;
-    margin: 2px 0;
-    border-radius: 8px;
-    font-size: 14px;
-    transition: background .2s ease;
-}
-
-.admin-sidebar a:hover,
-.admin-sidebar a.active {
-    background: #fbecef;
-    color: var(--primary);
-}
-
-/* Organização para telemóveis */
-@media (max-width: 768px) {
-    .admin-sidebar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 10px;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .admin-sidebar h3 {
-        grid-column: 1 / -1;
-        margin: 4px 0;
-    }
-
-    .admin-sidebar a {
-        padding: 9px 8px;
-        margin: 0;
-        font-size: 13px;
-        min-height: 38px;
-    }
-}
-
-
-        .admin-main {
-            padding: 25px;
-            min-width: 0;
-            max-width: 1400px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        .admin-section {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 22px;
-            margin-bottom: 22px;
-        }
-
-        .admin-section h2 {
-            margin: 0 0 8px;
-            font-size: 21px;
-        }
-
-        .section-description {
-            color: var(--muted);
-            font-size: 14px;
-            margin: 0 0 20px;
-        }
-
-        .admin-form {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .form-group {
+        .admin-header-actions {
             display: flex;
-            flex-direction: column;
-            gap: 7px;
+            align-items: center;
+            gap: 12px;
         }
 
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
-
-        .form-group label {
-            font-weight: 600;
+        .admin-site-link {
+            color: white;
+            text-decoration: none;
             font-size: 13px;
         }
 
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: white;
-            outline: none;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            border-color: var(--primary);
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
+        /* BOTÕES */
 
         .admin-button {
             border: 0;
@@ -208,6 +114,8 @@
             background: var(--primary);
             color: white;
             font-weight: 600;
+            font-size: 13px;
+            transition: background .2s;
         }
 
         .admin-button:hover {
@@ -222,25 +130,32 @@
             background: #dc2626;
         }
 
-        .admin-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            grid-column: 1 / -1;
-            margin-top: 5px;
+        .admin-button.secondary:hover {
+            background: #4b5563;
         }
 
-        .admin-list {
-            margin-top: 22px;
-            display: grid;
-            gap: 12px;
+        .admin-button.danger:hover {
+            background: #b91c1c;
         }
+
+        .admin-logout {
+            background: white;
+            color: var(--primary);
+            padding: 10px 15px;
+        }
+
+        .admin-logout:hover {
+            background: #fbecef;
+        }
+
+        /* MENSAGENS */
 
         .admin-message {
-            padding: 13px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            padding: 13px 18px;
+            border-radius: 9px;
+            margin: 15px 25px;
             display: none;
+            font-size: 14px;
         }
 
         .admin-message.success {
@@ -267,23 +182,215 @@
             color: #1e40af;
         }
 
-        .admin-status {
-            padding: 12px;
+        /* ESTRUTURA */
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+            min-height: calc(100vh - 76px);
+            width: 100%;
+        }
+
+        /* MENU LATERAL */
+
+        .admin-sidebar {
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 24px 13px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .sidebar-heading {
+            padding: 0 12px;
+            margin: 0 0 15px;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        .admin-sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px 13px;
+            margin-bottom: 4px;
             border-radius: 8px;
-            background: #f9fafb;
+            color: #45454b;
+            text-decoration: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .admin-sidebar a:hover,
+        .admin-sidebar a.active {
+            background: #fbecef;
+            color: var(--primary);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 5px;
+        }
+
+        .sidebar-site-link {
+            color: var(--muted) !important;
+        }
+
+        /* ÁREA DE TRABALHO */
+
+        .admin-main {
+            width: 100%;
+            max-width: 1500px;
+            min-width: 0;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .admin-welcome {
+            margin-bottom: 25px;
+        }
+
+        .admin-welcome h2 {
+            font-size: 23px;
+            margin: 0 0 7px;
+        }
+
+        .admin-welcome p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* CARTÕES */
+
+        .admin-section {
+            width: 100%;
+            min-width: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 22px;
+            scroll-margin-top: 20px;
+        }
+
+        .admin-section h2 {
+            font-size: 19px;
+            margin: 0 0 7px;
+        }
+
+        .section-description {
             color: var(--muted);
             font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 22px;
+        }
+
+        /* FORMULÁRIOS */
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+            width: 100%;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #44444a;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            outline: none;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(181,18,43,.07);
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        /* ACÇÕES */
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+            margin-top: 5px;
         }
 
         .admin-checkbox {
             display: flex;
             align-items: center;
             gap: 9px;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .admin-checkbox input {
             width: auto;
+        }
+
+        /* LISTAGENS */
+
+        .admin-list {
+            margin-top: 23px;
+            display: grid;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .admin-status {
+            padding: 14px;
+            border-radius: 8px;
+            background: #f7f7f9;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .preview-image {
@@ -297,52 +404,188 @@
             text-align: center;
             color: var(--muted);
             font-size: 12px;
-            padding: 20px;
+            padding: 22px;
         }
 
-        @media (max-width: 800px) {
+        /* TABLETS */
+
+        @media (max-width: 900px) {
+            :root {
+                --sidebar-width: 205px;
+            }
+
+            .admin-main {
+                padding: 20px;
+            }
+
+            .admin-section {
+                padding: 19px;
+            }
+        }
+
+        /* TELEMÓVEIS */
+
+        @media (max-width: 700px) {
+
+            .admin-header {
+                min-height: 65px;
+                padding: 12px 14px;
+            }
+
+            .admin-brand {
+                gap: 8px;
+            }
+
+            .admin-brand-mark {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .admin-header h1 {
+                font-size: 17px;
+            }
+
+            .admin-header p {
+                font-size: 10px;
+            }
+
+            .admin-header-actions {
+                gap: 5px;
+            }
+
+            .admin-site-link {
+                display: none;
+            }
+
+            .admin-logout {
+                padding: 9px 10px;
+                font-size: 11px;
+            }
+
             .admin-layout {
-                grid-template-columns: 1fr;
+                display: flex;
+                flex-direction: column;
+                min-height: auto;
             }
 
             .admin-sidebar {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 5px;
+                width: 100%;
+                padding: 9px 10px;
+                overflow-x: auto;
+                overflow-y: hidden;
                 border-right: 0;
                 border-bottom: 1px solid var(--border);
-                display: flex;
-                overflow-x: auto;
-                gap: 5px;
-                padding: 10px;
+                scrollbar-width: none;
+                position: sticky;
+                top: 0;
+                z-index: 5;
             }
 
-            .admin-sidebar h3 {
+            .admin-sidebar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar-heading,
+            .sidebar-divider {
                 display: none;
             }
 
             .admin-sidebar a {
-                white-space: nowrap;
+                flex: 0 0 auto;
                 margin: 0;
+                padding: 9px 11px;
+                font-size: 12px;
+                white-space: nowrap;
+                gap: 7px;
+            }
+
+            .sidebar-icon {
+                font-size: 14px;
             }
 
             .admin-main {
-                padding: 14px;
+                width: 100%;
+                padding: 15px 11px;
             }
-        }
 
-        @media (max-width: 550px) {
+            .admin-welcome {
+                margin: 4px 3px 17px;
+            }
+
+            .admin-welcome h2 {
+                font-size: 20px;
+            }
+
+            .admin-section {
+                padding: 17px 14px;
+                margin-bottom: 14px;
+                border-radius: 11px;
+            }
+
+            .admin-section h2 {
+                font-size: 17px;
+            }
+
+            .section-description {
+                font-size: 12px;
+                margin-bottom: 17px;
+            }
+
             .admin-form {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
             }
 
             .form-group.full {
                 grid-column: auto;
             }
 
-            .admin-section {
-                padding: 16px;
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                font-size: 13px;
             }
 
-            .admin-header {
-                padding: 16px;
+            .admin-actions {
+                gap: 8px;
+            }
+
+            .admin-button {
+                padding: 10px 13px;
+                font-size: 12px;
+            }
+
+            .admin-message {
+                margin: 10px;
+                font-size: 12px;
+            }
+
+            .admin-footer {
+                padding: 17px 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .admin-header h1 {
+                font-size: 15px;
+            }
+
+            .admin-logout {
+                font-size: 10px;
+                padding: 8px;
+            }
+
+            .admin-main {
+                padding: 10px 8px;
+            }
+
+            .admin-section {
+                padding: 14px 11px;
             }
         }
     </style>
@@ -350,47 +593,109 @@
 
 <body>
 
+    <!-- CABEÇALHO -->
     <header class="admin-header">
-        <div>
-            <h1>UniJ — Administração</h1>
-            <p>Painel de gestão da plataforma Universo Jurídico</p>
+
+        <div class="admin-brand">
+            <div class="admin-brand-mark">U</div>
+
+            <div>
+                <h1>UniJ | Administração</h1>
+                <p>Painel de gestão do Universo Jurídico</p>
+            </div>
         </div>
 
-        <button type="button" class="admin-button secondary" id="logoutButton">
-            Terminar sessão
-        </button>
+        <div class="admin-header-actions">
+
+            <a href="./index.html" class="admin-site-link">
+                ← Visitar o site
+            </a>
+
+            <button
+                type="button"
+                class="admin-button admin-logout"
+                id="logoutButton">
+                Terminar sessão
+            </button>
+
+        </div>
     </header>
 
-    <div id="adminMessage" class="admin-message" role="status" aria-live="polite"></div>
+    <!-- MENSAGENS DO SISTEMA -->
+    <div
+        id="adminMessage"
+        class="admin-message"
+        role="status"
+        aria-live="polite">
+    </div>
 
+    <!-- PAINEL -->
     <div id="adminApp" class="admin-layout" style="display:none;">
 
+        <!-- MENU ADMINISTRATIVO -->
         <aside class="admin-sidebar">
-    <div>
-        <h3>Gestão da plataforma</h3>
 
-        <a href="#cursos">📚 Cursos</a>
-        <a href="#pagamentos">💳 Pagamentos</a>
-        <a href="#inscricoes">📝 Inscrições</a>
-        <a href="#membros">👥 Membros</a>
-        <a href="#livros">📖 Biblioteca</a>
-        <a href="#artigos">📰 Artigos</a>
+            <h3 class="sidebar-heading">Gestão da plataforma</h3>
 
-        <h3>Navegação do site</h3>
+            <a href="#cursos">
+                <span class="sidebar-icon">📚</span>
+                Cursos
+            </a>
 
-        <a href="./index.html">🏠 Início</a>
-        <a href="./artigos.html">📰 Artigos</a>
-        <a href="./servicos.html">⚖️ Serviços</a>
-        <a href="./academia.html">🎓 Academia</a>
-        <a href="./sobre.html">ℹ️ Sobre nós</a>
-        <a href="./contactos.html">📞 Contactos</a>
-    </div>
-</aside>
+            <a href="#pagamentos">
+                <span class="sidebar-icon">💳</span>
+                Pagamentos
+            </a>
+
+            <a href="#inscricoes">
+                <span class="sidebar-icon">📝</span>
+                Inscrições
+            </a>
+
+            <a href="#membros">
+                <span class="sidebar-icon">👥</span>
+                Membros
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <h3 class="sidebar-heading">Conteúdos</h3>
+
+            <a href="#livros">
+                <span class="sidebar-icon">📖</span>
+                Biblioteca
+            </a>
+
+            <a href="#artigos">
+                <span class="sidebar-icon">📰</span>
+                Artigos
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="./index.html" class="sidebar-site-link">
+                <span class="sidebar-icon">🏠</span>
+                Voltar ao site
+            </a>
+
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
         <main class="admin-main">
+
+            <div class="admin-welcome">
+                <h2>Área de administração</h2>
+                <p>
+                    Gere os cursos, acompanha os estudantes,
+                    valida pagamentos e administra os conteúdos da UniJ.
+                </p>
+            </div>
 
             <!-- CURSOS -->
             <section class="admin-section" id="cursos">
+
                 <h2>Gestão de cursos</h2>
+
                 <p class="section-description">
                     Cria, edita e administra os cursos da Academia UniJ.
                 </p>
@@ -416,39 +721,52 @@
 
                     <div class="form-group">
                         <label for="courseDuration">Duração</label>
-                        <input type="text" id="courseDuration" placeholder="Ex.: 3 meses">
+                        <input type="text" id="courseDuration"
+                            placeholder="Ex.: 3 meses">
                     </div>
 
                     <div class="form-group">
-                        <label for="coursePrice">Preço</label>
-                        <input type="number" id="coursePrice" min="0" step="0.01" required>
+                        <label for="coursePrice">Preço (Kz)</label>
+                        <input type="number" id="coursePrice"
+                            min="0" step="0.01" required>
                     </div>
 
                     <div class="form-group full">
                         <label for="courseCover">Imagem de capa</label>
-                        <input type="file" id="courseCover" accept="image/jpeg,image/png,image/webp">
+                        <input type="file" id="courseCover"
+                            accept="image/jpeg,image/png,image/webp">
                     </div>
 
                     <div class="admin-actions">
-                        <button type="submit" class="admin-button" id="saveCourseButton">
+
+                        <button type="submit" class="admin-button"
+                            id="saveCourseButton">
                             Guardar curso
                         </button>
 
-                        <button type="button" class="admin-button secondary" id="cancelCourseEdit">
+                        <button type="button"
+                            class="admin-button secondary"
+                            id="cancelCourseEdit">
                             Cancelar edição
                         </button>
+
                     </div>
 
                 </form>
 
                 <div id="courseList" class="admin-list">
-                    <div class="admin-status">Os cursos serão apresentados aqui.</div>
+                    <div class="admin-status">
+                        Os cursos serão apresentados aqui.
+                    </div>
                 </div>
+
             </section>
 
             <!-- PAGAMENTOS -->
             <section class="admin-section" id="pagamentos">
+
                 <h2>Configuração de pagamentos</h2>
+
                 <p class="section-description">
                     Configura os meios de pagamento disponibilizados aos estudantes.
                 </p>
@@ -457,15 +775,24 @@
 
                     <div class="form-group">
                         <label for="paymentMethod">Método de pagamento</label>
+
                         <select id="paymentMethod" required>
-    <option value="">Selecciona o método de pagamento</option>
-    <option value="bank_transfer">Transferência bancária</option>
-    <option value="multicaixa_express">Multicaixa Express</option>
-</select>
+                            <option value="">
+                                Selecciona o método de pagamento
+                            </option>
+                            <option value="bank_transfer">
+                                Transferência bancária
+                            </option>
+                            <option value="multicaixa_express">
+                                Multicaixa Express
+                            </option>
+                        </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="paymentProvider">Instituição ou provedor</label>
+                        <label for="paymentProvider">
+                            Instituição ou provedor
+                        </label>
                         <input type="text" id="paymentProvider">
                     </div>
 
@@ -490,7 +817,9 @@
                     </div>
 
                     <div class="form-group full">
-                        <label for="paymentInstructions">Instruções de pagamento</label>
+                        <label for="paymentInstructions">
+                            Instruções de pagamento
+                        </label>
                         <textarea id="paymentInstructions"></textarea>
                     </div>
 
@@ -502,7 +831,8 @@
                     </div>
 
                     <div class="admin-actions">
-                        <button type="submit" class="admin-button" id="savePaymentButton">
+                        <button type="submit" class="admin-button"
+                            id="savePaymentButton">
                             Guardar método
                         </button>
                     </div>
@@ -510,42 +840,59 @@
                 </form>
 
                 <div id="paymentSettingsList" class="admin-list">
-                    <div class="admin-status">Os métodos de pagamento serão apresentados aqui.</div>
+                    <div class="admin-status">
+                        Os métodos de pagamento serão apresentados aqui.
+                    </div>
                 </div>
+
             </section>
 
             <!-- INSCRIÇÕES -->
             <section class="admin-section" id="inscricoes">
+
                 <h2>Inscrições e comprovativos</h2>
+
                 <p class="section-description">
-                    Analisa as inscrições, verifica os comprovativos e decide se o acesso ao curso deve ser concedido.
+                    Analisa as inscrições, verifica os comprovativos
+                    e decide se o acesso ao curso deve ser concedido.
                 </p>
 
                 <div class="admin-status">
-                    As inscrições pendentes devem ser verificadas antes da aprovação.
-                    A aprovação do pagamento é necessária para conceder acesso às aulas.
+                    As inscrições pendentes devem ser verificadas antes
+                    da aprovação. A aprovação do pagamento é necessária
+                    para conceder acesso às aulas.
                 </div>
 
                 <div id="enrollmentList" class="admin-list">
-                    <div class="admin-status">As inscrições serão apresentadas aqui.</div>
+                    <div class="admin-status">
+                        As inscrições serão apresentadas aqui.
+                    </div>
                 </div>
+
             </section>
 
             <!-- MEMBROS -->
             <section class="admin-section" id="membros">
+
                 <h2>Membros da UniJ</h2>
+
                 <p class="section-description">
                     Consulta os utilizadores e os acessos concedidos aos cursos.
                 </p>
 
                 <div id="memberList" class="admin-list">
-                    <div class="admin-status">Os membros serão apresentados aqui.</div>
+                    <div class="admin-status">
+                        Os membros serão apresentados aqui.
+                    </div>
                 </div>
+
             </section>
 
-            <!-- LIVROS -->
+            <!-- BIBLIOTECA -->
             <section class="admin-section" id="livros">
+
                 <h2>Biblioteca jurídica</h2>
+
                 <p class="section-description">
                     Adiciona e administra livros e documentos da biblioteca.
                 </p>
@@ -573,18 +920,25 @@
                     </div>
 
                     <div class="form-group full">
-                        <label for="bookFile">Ficheiro PDF (máximo 30 MB)</label>
-                        <input type="file" id="bookFile" accept="application/pdf" required>
+                        <label for="bookFile">
+                            Ficheiro PDF (máximo 30 MB)
+                        </label>
+                        <input type="file" id="bookFile"
+                            accept="application/pdf" required>
                     </div>
 
                     <div class="form-group full">
                         <div id="bookPreview">
-                            <img id="bookPreviewImage" class="preview-image" alt="Pré-visualização da capa" hidden>
+                            <img id="bookPreviewImage"
+                                class="preview-image"
+                                alt="Pré-visualização da capa"
+                                hidden>
                         </div>
                     </div>
 
                     <div class="admin-actions">
-                        <button type="submit" class="admin-button" id="saveBookButton">
+                        <button type="submit" class="admin-button"
+                            id="saveBookButton">
                             Guardar livro
                         </button>
                     </div>
@@ -592,13 +946,18 @@
                 </form>
 
                 <div id="bookList" class="admin-list">
-                    <div class="admin-status">Os livros serão apresentados aqui.</div>
+                    <div class="admin-status">
+                        Os livros serão apresentados aqui.
+                    </div>
                 </div>
+
             </section>
 
             <!-- ARTIGOS -->
             <section class="admin-section" id="artigos">
+
                 <h2>Gestão de artigos</h2>
+
                 <p class="section-description">
                     Publica, edita e administra os artigos jurídicos.
                 </p>
@@ -624,57 +983,77 @@
 
                     <div class="form-group full">
                         <label for="articleContent">Conteúdo do artigo</label>
-                        <textarea id="articleContent" style="min-height:250px;" required></textarea>
+                        <textarea id="articleContent"
+                            style="min-height:250px;"
+                            required></textarea>
                     </div>
 
                     <div class="form-group full">
-                        <label for="articleImage">Imagem (JPG, PNG ou WEBP — máximo 5 MB)</label>
-                        <input type="file" id="articleImage" accept="image/jpeg,image/png,image/webp">
+                        <label for="articleImage">
+                            Imagem (JPG, PNG ou WEBP, máximo 5 MB)
+                        </label>
+                        <input type="file" id="articleImage"
+                            accept="image/jpeg,image/png,image/webp">
                     </div>
 
                     <div class="form-group full">
                         <div id="articleImagePreview">
-                            <img id="articlePreviewImage" class="preview-image" alt="Pré-visualização da imagem" hidden>
+                            <img id="articlePreviewImage"
+                                class="preview-image"
+                                alt="Pré-visualização da imagem"
+                                hidden>
                         </div>
                     </div>
 
                     <div class="form-group full">
-                        <label for="articleFile">Documento PDF opcional (máximo 30 MB)</label>
-                        <input type="file" id="articleFile" accept="application/pdf">
+                        <label for="articleFile">
+                            Documento PDF opcional (máximo 30 MB)
+                        </label>
+                        <input type="file" id="articleFile"
+                            accept="application/pdf">
                         <small id="articleCurrentFile"></small>
                     </div>
 
                     <div class="admin-actions">
-                        <button type="submit" class="admin-button" id="saveArticleButton">
+
+                        <button type="submit" class="admin-button"
+                            id="saveArticleButton">
                             Publicar artigo
                         </button>
 
-                        <button type="button" class="admin-button secondary" id="cancelArticleEdit">
+                        <button type="button"
+                            class="admin-button secondary"
+                            id="cancelArticleEdit">
                             Cancelar edição
                         </button>
+
                     </div>
 
                 </form>
 
                 <div id="articleList" class="admin-list">
-                    <div class="admin-status">Os artigos serão apresentados aqui.</div>
+                    <div class="admin-status">
+                        Os artigos serão apresentados aqui.
+                    </div>
                 </div>
+
             </section>
 
         </main>
     </div>
 
+    <!-- RODAPÉ -->
     <footer class="admin-footer">
         UniJ — Universo Jurídico | Painel de Administração
     </footer>
 
-    <!-- Supabase JS v2 -->
+    <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- Configuração do Supabase -->
+    <!-- CONFIGURAÇÃO -->
     <script src="./config.js"></script>
 
-    <!-- Lógica do painel -->
+    <!-- LÓGICA ADMINISTRATIVA -->
     <script src="./admin.js"></script>
 
 </body>
