@@ -1,439 +1,442 @@
+<!DOCTYPE html>  <html lang="pt-PT">  
+<head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <meta name="theme-color" content="#b5122b">  
+  <title>Acesso | UniJ - Universo Jurídico</title>    <link rel="stylesheet" href="./CSS/style.css">    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    <script src="./config.js" defer></script>    <script src="./auth.js" defer></script>  </head>  <body>  <main class="auth-container">  
+  <section class="auth-box">  <h1 style="color:#111114 !important;">
 
-<!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#b5122b">
-  <title>Acesso | UniJ - Universo Jurídico</title>
+Uni<span style="color:#b5122b !important;">J</span>
 
-  <link rel="stylesheet" href="./CSS/style.css">
+</h1>  
+    <p>Universo Jurídico</p>  
+    
+    <!-- ESCOLHA DA ÁREA -->  
+<div class="auth-tabs">  
+  <button type="button" id="memberTab" class="active">  
+    Área dos membros  
+  </button>  
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js" defer></script>
-  <script src="./auth.js" defer></script>
-</head>
+  <button type="button" id="adminTab">  
+    Administração  
+  </button>  
+</div>  
 
-<body>
+<!-- LOGIN -->  
+<form id="loginForm">  
+  <h2 id="loginTitle">Acesso dos membros</h2>  
 
-<main class="auth-container">
-  <section class="auth-box">
+  <input  
+    type="email"  
+    id="loginEmail"  
+    placeholder="O teu e-mail"  
+    required  
+  >  
 
-    <h1 style="color:#111114 !important;">
-  Uni<span style="color:#b5122b !important;">J</span>
-</h1>
-    <p>Universo Jurídico</p>
+  <input  
+    type="password"  
+    id="loginPassword"  
+    placeholder="Palavra-passe"  
+    required  
+  >  
 
-    <!-- ESCOLHA DA ÁREA -->
-    <div class="auth-tabs">
-      <button type="button" id="memberTab" class="active">
-        Área dos membros
-      </button>
+  <p style="text-align:right; margin:8px 0 15px;">  
+    <a href="#" id="forgotPassword">  
+      Esqueceste-te da palavra-passe?  
+    </a>  
+  </p>  
 
-      <button type="button" id="adminTab">
-        Administração
-      </button>
-    </div>
+  <button type="submit">Iniciar sessão</button>  
+</form>  
 
-    <!-- LOGIN -->
-    <form id="loginForm">
-      <h2 id="loginTitle">Acesso dos membros</h2>
+<!-- REGISTO DE MEMBROS -->  
+<form id="registerForm" hidden>  
+  <h2>Criar conta UniJ</h2>  
 
-      <input
-        type="email"
-        id="loginEmail"
-        placeholder="O teu e-mail"
-        required
-      >
+  <input  
+    type="text"  
+    id="registerName"  
+    placeholder="Nome completo"  
+    required  
+  >  
 
-      <input
-        type="password"
-        id="loginPassword"
-        placeholder="Palavra-passe"
-        required
-      >
+  <input  
+    type="email"  
+    id="registerEmail"  
+    placeholder="O teu e-mail"  
+    required  
+  >  
 
-      <p style="text-align:right; margin:8px 0 15px;">
-        <a href="#" id="forgotPassword">
-          Esqueceste-te da palavra-passe?
-        </a>
-      </p>
+  <input  
+    type="password"  
+    id="registerPassword"  
+    placeholder="Palavra-passe (mínimo 6 caracteres)"  
+    minlength="6"  
+    required  
+  >  
 
-      <button type="submit">Iniciar sessão</button>
-    </form>
+  <button type="submit">Criar conta</button>  
+</form>  
 
-    <!-- REGISTO DE MEMBROS -->
-    <form id="registerForm" hidden>
-      <h2>Criar conta UniJ</h2>
+<!-- RECUPERAÇÃO -->  
+<form id="recoveryForm" hidden>  
+  <h2>Recuperar palavra-passe</h2>  
 
-      <input
-        type="text"
-        id="registerName"
-        placeholder="Nome completo"
-        required
-      >
+  <p>  
+    Introduz o teu e-mail. Enviaremos um link  
+    para criares uma nova palavra-passe.  
+  </p>  
 
-      <input
-        type="email"
-        id="registerEmail"
-        placeholder="O teu e-mail"
-        required
-      >
+  <input  
+    type="email"  
+    id="recoveryEmail"  
+    placeholder="O teu e-mail"  
+    required  
+  >  
 
-      <input
-        type="password"
-        id="registerPassword"
-        placeholder="Palavra-passe (mínimo 6 caracteres)"
-        minlength="6"
-        required
-      >
+  <button type="submit">Enviar link de recuperação</button>  
 
-      <button type="submit">Criar conta</button>
-    </form>
+  <p>  
+    <a href="#" id="backToLogin">  
+      Voltar ao início de sessão  
+    </a>  
+  </p>  
+</form>  
 
-    <!-- RECUPERAÇÃO -->
-    <form id="recoveryForm" hidden>
-      <h2>Recuperar palavra-passe</h2>
+<!-- NOVA PALAVRA-PASSE -->  
+<form id="newPasswordForm" hidden>  
+  <h2>Definir nova palavra-passe</h2>  
 
-      <p>
-        Introduz o teu e-mail. Enviaremos um link
-        para criares uma nova palavra-passe.
-      </p>
+  <input  
+    type="password"  
+    id="newPassword"  
+    placeholder="Nova palavra-passe"  
+    minlength="6"  
+    required  
+  >  
 
-      <input
-        type="email"
-        id="recoveryEmail"
-        placeholder="O teu e-mail"
-        required
-      >
+  <input  
+    type="password"  
+    id="confirmPassword"  
+    placeholder="Confirmar palavra-passe"  
+    minlength="6"  
+    required  
+  >  
 
-      <button type="submit">Enviar link de recuperação</button>
+  <button type="submit">Actualizar palavra-passe</button>  
+</form>  
 
-      <p>
-        <a href="#" id="backToLogin">
-          Voltar ao início de sessão
-        </a>
-      </p>
-    </form>
+<p id="authMessage"></p>  
 
-    <!-- NOVA PALAVRA-PASSE -->
-    <form id="newPasswordForm" hidden>
-      <h2>Definir nova palavra-passe</h2>
+<p id="registerOption">  
+  Ainda não tens conta?  
+  <a href="#" id="showRegister">Criar conta</a>  
+</p>  
 
-      <input
-        type="password"
-        id="newPassword"
-        placeholder="Nova palavra-passe"
-        minlength="6"
-        required
-      >
+<a href="./index.html">Voltar à página inicial</a>
 
-      <input
-        type="password"
-        id="confirmPassword"
-        placeholder="Confirmar palavra-passe"
-        minlength="6"
-        required
-      >
-
-      <button type="submit">Actualizar palavra-passe</button>
-    </form>
-
-    <p id="authMessage"></p>
-
-    <p id="registerOption">
-      Ainda não tens conta?
-      <a href="#" id="showRegister">Criar conta</a>
-    </p>
-
-    <a href="./index.html">Voltar à página inicial</a>
-
-  </section>
-</main>
-
+  </section>  
+</main>  
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-  const memberTab = document.getElementById("memberTab");
-  const adminTab = document.getElementById("adminTab");
+  // VERIFICAR A LIGAÇÃO AO SUPABASE
+  const supabaseClient = window.supabaseClient;
 
-  const loginForm = document.getElementById("loginForm");
-  const registerForm = document.getElementById("registerForm");
-  const recoveryForm = document.getElementById("recoveryForm");
-  const newPasswordForm = document.getElementById("newPasswordForm");
+  if (!supabaseClient) {
 
-  const authMessage = document.getElementById("authMessage");
-  const registerOption = document.getElementById("registerOption");
-  const loginTitle = document.getElementById("loginTitle");
+    const mensagem = document.getElementById("authMessage");
 
-  let currentArea = "member";
+    if (mensagem) {
+      mensagem.textContent =
+        "Erro de ligação: a configuração do Supabase não foi carregada.";
+      mensagem.style.color = "#b5122b";
+    }
 
-  function esconderFormularios() {
-    loginForm.hidden = true;
-    registerForm.hidden = true;
-    recoveryForm.hidden = true;
-    newPasswordForm.hidden = true;
-    authMessage.textContent = "";
+    console.error(
+      "Supabase não inicializado. Verifica o ficheiro config.js."
+    );
+
+    return;
   }
 
-  function selecionarArea(area) {
-
-    currentArea = area;
-
-    esconderFormularios();
-
-    loginForm.hidden = false;
-
-    memberTab.classList.toggle("active", area === "member");
-    adminTab.classList.toggle("active", area === "admin");
-
-    loginTitle.textContent =
-      area === "member"
-        ? "Acesso dos membros"
-        : "Acesso administrativo";
-
-    registerOption.hidden = area === "admin";
-  }
-
-  memberTab.addEventListener("click", () => {
-    selecionarArea("member");
-  });
-
-  adminTab.addEventListener("click", () => {
-    selecionarArea("admin");
-  });
-
-  document.getElementById("showRegister")
-    .addEventListener("click", (event) => {
-
-      event.preventDefault();
-
-      if (currentArea !== "member") return;
-
-      esconderFormularios();
-      registerForm.hidden = false;
-    });
-
-  document.getElementById("forgotPassword")
-    .addEventListener("click", (event) => {
-
-      event.preventDefault();
-
-      esconderFormularios();
-      recoveryForm.hidden = false;
-
-      document.getElementById("recoveryEmail").value =
-        document.getElementById("loginEmail").value;
-    });
-
-  document.getElementById("backToLogin")
-    .addEventListener("click", (event) => {
-
-      event.preventDefault();
-
-      selecionarArea(currentArea);
-    });
-
-  // IDENTIFICAR PERFIL E ENCAMINHAR
-  async function encaminharUtilizador() {
-
-    const { data: { user }, error: userError } =
-      await supabaseClient.auth.getUser();
-
-    if (userError || !user) {
-      throw new Error("Não foi possível identificar a sessão.");
-    }
-
-    const { data: perfil, error } = await supabaseClient
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (error || !perfil) {
-      throw new Error("Não foi possível identificar o perfil.");
-    }
-
-    if (perfil.role === "admin") {
-      window.location.href = "./admin.html";
-    } else {
-      window.location.href = "./membros.html";
-    }
-  }
-
-  // INICIAR SESSÃO
-  loginForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    try {
-
-      authMessage.textContent = "A verificar os dados...";
-
-      await iniciarSessao(
-        document.getElementById("loginEmail").value,
-        document.getElementById("loginPassword").value
-      );
-
-      const { data: { user } } =
-        await supabaseClient.auth.getUser();
-
-      const { data: perfil, error } = await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
-
-      if (error || !perfil) {
-        throw new Error("Perfil não encontrado.");
-      }
-
-      if (currentArea === "admin" && perfil.role !== "admin") {
-        await supabaseClient.auth.signOut();
-        throw new Error("Acesso reservado aos administradores.");
-      }
-
-      if (currentArea === "member" && perfil.role === "admin") {
-        await supabaseClient.auth.signOut();
-        throw new Error("Utiliza a área de administração.");
-      }
-
-      await encaminharUtilizador();
-
-    } catch (error) {
-      authMessage.textContent = error.message;
-    }
-  });
-
-  // REGISTAR MEMBRO
-  registerForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    try {
-
-      authMessage.textContent = "A criar a tua conta...";
-
-      const resultado = await registarMembro(
-        document.getElementById("registerName").value,
-        document.getElementById("registerEmail").value,
-        document.getElementById("registerPassword").value,
-        window.location.origin + window.location.pathname
-      );
-
-      if (resultado.session) {
-        authMessage.textContent = "Conta criada com sucesso!";
-        await encaminharUtilizador();
-      } else {
-        authMessage.textContent =
-          "Conta criada! Confirma o teu e-mail para iniciar sessão.";
-      }
-
-    } catch (error) {
-      authMessage.textContent = error.message;
-    }
-  });
-
-  // ENVIAR LINK DE RECUPERAÇÃO
-  recoveryForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    try {
-
-      authMessage.textContent = "A enviar o link...";
-
-      const email =
-        document.getElementById("recoveryEmail").value;
-
-      const { error } = await supabaseClient.auth
-        .resetPasswordForEmail(email, {
-          redirectTo:
-            window.location.origin +
-            window.location.pathname +
-            "?redefinir=1"
-        });
-
-      if (error) throw error;
-
-      authMessage.textContent =
-        "Se existir uma conta associada a esse e-mail, receberás as instruções de recuperação.";
-
-    } catch (error) {
-      authMessage.textContent = error.message;
-    }
-  });
-
-  // ACTUALIZAR PALAVRA-PASSE
-  newPasswordForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    try {
-
-      const password =
-        document.getElementById("newPassword").value;
-
-      const confirmation =
-        document.getElementById("confirmPassword").value;
-
-      if (password.length < 6) {
-        throw new Error("A palavra-passe deve ter pelo menos 6 caracteres.");
-      }
-
-      if (password !== confirmation) {
-        throw new Error("As palavras-passe não coincidem.");
-      }
-
-      authMessage.textContent = "A actualizar a palavra-passe...";
-
-      const { error } = await supabaseClient.auth.updateUser({
-        password: password
-      });
-
-      if (error) throw error;
-
-      await supabaseClient.auth.signOut();
-
-      authMessage.textContent =
-        "Palavra-passe actualizada! Já podes iniciar sessão.";
-
-      selecionarArea("member");
-
-    } catch (error) {
-      authMessage.textContent = error.message;
-    }
-  });
-
-  // VERIFICAR SE O UTILIZADOR VEIO DE UM LINK DE RECUPERAÇÃO
-  async function verificarRecuperacao() {
-
-    const parametros = new URLSearchParams(window.location.search);
-
-    if (parametros.get("redefinir") === "1") {
-
-      const { data: { session }, error } =
-        await supabaseClient.auth.getSession();
-
-      if (error || !session) {
-        authMessage.textContent =
-          "Link inválido ou expirado. Solicita uma nova recuperação.";
-        return;
-      }
-
-      esconderFormularios();
-      newPasswordForm.hidden = false;
-
-      memberTab.disabled = true;
-      adminTab.disabled = true;
-
-    }
-  }
-
-  verificarRecuperacao();
-
-});
-</script>
-
-</body>
+  const memberTab = document.getElementById("memberTab");  
+  
+  const loginForm = document.getElementById("loginForm");  
+  const registerForm = document.getElementById("registerForm");  
+  const recoveryForm = document.getElementById("recoveryForm");  
+  const newPasswordForm = document.getElementById("newPasswordForm");  
+  
+  const authMessage = document.getElementById("authMessage");  
+  const registerOption = document.getElementById("registerOption");  
+  const loginTitle = document.getElementById("loginTitle");  
+  
+  let currentArea = "member";  
+  
+  function esconderFormularios() {  
+    loginForm.hidden = true;  
+    registerForm.hidden = true;  
+    recoveryForm.hidden = true;  
+    newPasswordForm.hidden = true;  
+    authMessage.textContent = "";  
+  }  
+  
+  function selecionarArea(area) {  
+  
+    currentArea = area;  
+  
+    esconderFormularios();  
+  
+    loginForm.hidden = false;  
+  
+    memberTab.classList.toggle("active", area === "member");  
+    adminTab.classList.toggle("active", area === "admin");  
+  
+    loginTitle.textContent =  
+      area === "member"  
+        ? "Acesso dos membros"  
+        : "Acesso administrativo";  
+  
+    registerOption.hidden = area === "admin";  
+  }  
+  
+  memberTab.addEventListener("click", () => {  
+    selecionarArea("member");  
+  });  
+  
+  adminTab.addEventListener("click", () => {  
+    selecionarArea("admin");  
+  });  
+  
+  document.getElementById("showRegister")  
+    .addEventListener("click", (event) => {  
+  
+      event.preventDefault();  
+  
+      if (currentArea !== "member") return;  
+  
+      esconderFormularios();  
+      registerForm.hidden = false;  
+    });  
+  
+  document.getElementById("forgotPassword")  
+    .addEventListener("click", (event) => {  
+  
+      event.preventDefault();  
+  
+      esconderFormularios();  
+      recoveryForm.hidden = false;  
+  
+      document.getElementById("recoveryEmail").value =  
+        document.getElementById("loginEmail").value;  
+    });  
+  
+  document.getElementById("backToLogin")  
+    .addEventListener("click", (event) => {  
+  
+      event.preventDefault();  
+  
+      selecionarArea(currentArea);  
+    });  
+  
+  // IDENTIFICAR PERFIL E ENCAMINHAR  
+  async function encaminharUtilizador() {  
+  
+    const { data: { user }, error: userError } =  
+      await supabaseClient.auth.getUser();  
+  
+    if (userError || !user) {  
+      throw new Error("Não foi possível identificar a sessão.");  
+    }  
+  
+    const { data: perfil, error } = await supabaseClient  
+      .from("profiles")  
+      .select("role")  
+      .eq("id", user.id)  
+      .single();  
+  
+    if (error || !perfil) {  
+      throw new Error("Não foi possível identificar o perfil.");  
+    }  
+  
+    if (perfil.role === "admin") {  
+      window.location.href = "./admin.html";  
+    } else {  
+      window.location.href = "./membros.html";  
+    }  
+  }  
+  
+  // INICIAR SESSÃO  
+  loginForm.addEventListener("submit", async (event) => {  
+  
+    event.preventDefault();  
+  
+    try {  
+  
+      authMessage.textContent = "A verificar os dados...";  
+  
+      await iniciarSessao(  
+        document.getElementById("loginEmail").value,  
+        document.getElementById("loginPassword").value  
+      );  
+  
+      const { data: { user } } =  
+        await supabaseClient.auth.getUser();  
+  
+      const { data: perfil, error } = await supabaseClient  
+        .from("profiles")  
+        .select("role")  
+        .eq("id", user.id)  
+        .single();  
+  
+      if (error || !perfil) {  
+        throw new Error("Perfil não encontrado.");  
+      }  
+  
+      if (currentArea === "admin" && perfil.role !== "admin") {  
+        await supabaseClient.auth.signOut();  
+        throw new Error("Acesso reservado aos administradores.");  
+      }  
+  
+      if (currentArea === "member" && perfil.role === "admin") {  
+        await supabaseClient.auth.signOut();  
+        throw new Error("Utiliza a área de administração.");  
+      }  
+  
+      await encaminharUtilizador();  
+  
+    } catch (error) {  
+      authMessage.textContent = error.message;  
+    }  
+  });  
+  
+  // REGISTAR MEMBRO  
+  registerForm.addEventListener("submit", async (event) => {  
+  
+    event.preventDefault();  
+  
+    try {  
+  
+      authMessage.textContent = "A criar a tua conta...";  
+  
+      const resultado = await registarMembro(  
+        document.getElementById("registerName").value,  
+        document.getElementById("registerEmail").value,  
+        document.getElementById("registerPassword").value,  
+        window.location.origin + window.location.pathname  
+      );  
+  
+      if (resultado.session) {  
+        authMessage.textContent = "Conta criada com sucesso!";  
+        await encaminharUtilizador();  
+      } else {  
+        authMessage.textContent =  
+          "Conta criada! Confirma o teu e-mail para iniciar sessão.";  
+      }  
+  
+    } catch (error) {  
+      authMessage.textContent = error.message;  
+    }  
+  });  
+  
+  // ENVIAR LINK DE RECUPERAÇÃO  
+  recoveryForm.addEventListener("submit", async (event) => {  
+  
+    event.preventDefault();  
+  
+    try {  
+  
+      authMessage.textContent = "A enviar o link...";  
+  
+      const email =  
+        document.getElementById("recoveryEmail").value;  
+  
+      const { error } = await supabaseClient.auth  
+        .resetPasswordForEmail(email, {  
+          redirectTo:  
+            window.location.origin +  
+            window.location.pathname +  
+            "?redefinir=1"  
+        });  
+  
+      if (error) throw error;  
+  
+      authMessage.textContent =  
+        "Se existir uma conta associada a esse e-mail, receberás as instruções de recuperação.";  
+  
+    } catch (error) {  
+      authMessage.textContent = error.message;  
+    }  
+  });  
+  
+  // ACTUALIZAR PALAVRA-PASSE  
+  newPasswordForm.addEventListener("submit", async (event) => {  
+  
+    event.preventDefault();  
+  
+    try {  
+  
+      const password =  
+        document.getElementById("newPassword").value;  
+  
+      const confirmation =  
+        document.getElementById("confirmPassword").value;  
+  
+      if (password.length < 6) {  
+        throw new Error("A palavra-passe deve ter pelo menos 6 caracteres.");  
+      }  
+  
+      if (password !== confirmation) {  
+        throw new Error("As palavras-passe não coincidem.");  
+      }  
+  
+      authMessage.textContent = "A actualizar a palavra-passe...";  
+  
+      const { error } = await supabaseClient.auth.updateUser({  
+        password: password  
+      });  
+  
+      if (error) throw error;  
+  
+      await supabaseClient.auth.signOut();  
+  
+      authMessage.textContent =  
+        "Palavra-passe actualizada! Já podes iniciar sessão.";  
+  
+      selecionarArea("member");  
+  
+    } catch (error) {  
+      authMessage.textContent = error.message;  
+    }  
+  });  
+  
+  // VERIFICAR SE O UTILIZADOR VEIO DE UM LINK DE RECUPERAÇÃO  
+  async function verificarRecuperacao() {  
+  
+    const parametros = new URLSearchParams(window.location.search);  
+  
+    if (parametros.get("redefinir") === "1") {  
+  
+      const { data: { session }, error } =  
+        await supabaseClient.auth.getSession();  
+  
+      if (error || !session) {  
+        authMessage.textContent =  
+          "Link inválido ou expirado. Solicita uma nova recuperação.";  
+        return;  
+      }  
+  
+      esconderFormularios();  
+      newPasswordForm.hidden = false;  
+  
+      memberTab.disabled = true;  
+      adminTab.disabled = true;  
+  
+    }  
+  }  
+  
+  verificarRecuperacao();  
+  
+});  
+</script>  </body>  
 </html>
