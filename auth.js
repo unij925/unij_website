@@ -20,9 +20,28 @@ function obterSupabase() {
 // REGISTAR MEMBRO
 // ========================================
 
-async function registarMembro(nome, email, password) {
+async function registarMembro(
+  nome,
+  email,
+  password,
+  redirectTo = null
+) {
 
   const supabaseClient = obterSupabase();
+
+  const destino = redirectTo
+    ? new URL(redirectTo, window.location.href)
+    : new URL("./login.html", window.location.href);
+
+  const parametros = new URLSearchParams(
+    window.location.search
+  );
+
+  const curso = parametros.get("curso");
+
+  if (curso) {
+    destino.searchParams.set("curso", curso);
+  }
 
   const { data, error } =
     await supabaseClient.auth.signUp({
@@ -33,8 +52,7 @@ async function registarMembro(nome, email, password) {
 
       options: {
 
-        emailRedirectTo:
-          "https://unij925.github.io/unij_website/login.html",
+        emailRedirectTo: destino.toString(),
 
         data: {
           full_name: nome.trim()
@@ -44,13 +62,11 @@ async function registarMembro(nome, email, password) {
 
     });
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
   return data;
-}
 
+}
 
 // ========================================
 // INICIAR SESSÃO
