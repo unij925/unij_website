@@ -38,6 +38,7 @@ const requestedCourseId =
 
 let memberEnrollments = [];
 let memberCourses = [];
+    let paymentMethods = [];
     
     const BUCKET = "unij-private";
     const PER_PAGE = 8;
