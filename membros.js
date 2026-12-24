@@ -331,6 +331,124 @@ async function loadPaymentMethods() {
 
     paymentMethods = data || [];
 }
+    function createPaymentSection() {
+    const section = document.createElement("div");
+    section.className = "member-payment-section";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Informações de pagamento";
+
+    const intro = document.createElement("p");
+    intro.className = "member-payment-intro";
+    intro.textContent =
+        "Escolha um dos métodos disponíveis " +
+        "para efectuar o pagamento.";
+
+    section.append(heading, intro);
+
+    if (!paymentMethods.length) {
+        const empty = document.createElement("p");
+
+        empty.textContent =
+            "Ainda não existem métodos de pagamento " +
+            "disponíveis. Contacte a administração.";
+
+        section.append(empty);
+
+        return section;
+    }
+
+    paymentMethods.forEach(payment => {
+        const details = document.createElement("details");
+        details.className = "member-payment-method";
+
+        const summary = document.createElement("summary");
+
+        summary.textContent =
+            payment.provider || payment.method;
+
+        details.append(summary);
+
+        function addField(label, value, copyable = false) {
+            if (!value) return;
+
+            const field = document.createElement("div");
+            field.className = "member-payment-field";
+
+            const fieldLabel = document.createElement("small");
+            fieldLabel.textContent = label;
+
+            const fieldValue = document.createElement("span");
+            fieldValue.textContent = value;
+
+            field.append(fieldLabel, fieldValue);
+
+            if (copyable) {
+                const copyButton =
+                    document.createElement("button");
+
+                copyButton.type = "button";
+                copyButton.className =
+                    "member-payment-copy";
+                copyButton.textContent = "Copiar";
+
+                copyButton.addEventListener(
+                    "click",
+                    () => copyPaymentData(
+                        value,
+                        copyButton
+                    )
+                );
+
+                field.append(copyButton);
+            }
+
+            details.append(field);
+        }
+
+        addField(
+            "Titular",
+            payment.account_holder
+        );
+
+        addField(
+            "IBAN",
+            payment.iban,
+            true
+        );
+
+        addField(
+            "Número de conta",
+            payment.account_number,
+            true
+        );
+
+        addField(
+            "Número de telefone",
+            payment.phone_number,
+            true
+        );
+
+        addField(
+            "Instruções",
+            payment.instructions
+        );
+
+        section.append(details);
+    });
+
+    const note = document.createElement("p");
+    note.className = "member-payment-note";
+    note.textContent =
+        "Após efectuar o pagamento, conserve o " +
+        "comprovativo. O acesso ao curso será " +
+        "concedido após a confirmação " +
+        "do pagamento pela administração.";
+
+    section.append(note);
+
+    return section;
+}
 // ====================================
 // INSCRIÇÕES E CURSOS
 // ====================================
