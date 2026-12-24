@@ -41,6 +41,7 @@ let memberCourses = [];
     let paymentMethods = [];
     
     const BUCKET = "unij-private";
+    const PROOFS_BUCKET = "unij-proofs";
     const PER_PAGE = 8;
 
     let currentArticleFilter = "todos";
