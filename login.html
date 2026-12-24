@@ -448,7 +448,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }  
   }  
   
-  verificarRecuperacao();  
+async function inicializarAcesso() {
+
+  const parametros = new URLSearchParams(
+    window.location.search
+  );
+
+  if (parametros.get("redefinir") === "1") {
+    await verificarRecuperacao();
+    return;
+  }
+
+  const curso = parametros.get("curso");
+
+  if (!curso) return;
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      await encaminharUtilizador();
+    }
+
+  } catch (error) {
+    console.error("Erro ao recuperar o curso:", error);
+    authMessage.textContent =
+      "Inicia sessão para continuar a inscrição no curso.";
+  }
+
+}
+
+inicializarAcesso();
   
 });  
 </script>  </body>  
