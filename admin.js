@@ -1441,79 +1441,37 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     async function approvePayment(payment, enrollment) {
-        if (!confirm("Confirmas que recebeste este pagamento?")) {
-            return;
-        }
-
-        try {
-            // Primeiro, tentar alterar apenas um pagamento pendente.
-            const { data: updatedPayment, error: paymentError } =
-                await supabaseClient
-                    .from("payments")
-                    .update({
-                        status: "approved",
-                        validated_by: currentUser.id,
-                        validated_at: new Date().toISOString()
-                    })
-                    .eq("id", payment.id)
-                    .eq("status", "pending")
-                    .select("id")
-                    .maybeSingle();
-
-            if (paymentError) throw paymentError;
-
-            if (!updatedPayment) {
-                throw new Error(
-                    "Este pagamento já foi processado ou deixou de estar pendente."
-                );
-            }
-
-            // Actualizar inscrição.
-            const { error: enrollmentError } =
-                await supabaseClient
-                    .from("enrollments")
-                    .update({
-                        status: "approved"
-                    })
-                    .eq("id", enrollment.id);
-
-            if (enrollmentError) {
-                throw enrollmentError;
-            }
-
-            // Conceder acesso.
-            const { error: accessError } =
-                await supabaseClient
-                    .from("course_access")
-                    .upsert({
-                        enrollment_id: enrollment.id,
-                        user_id: enrollment.user_id,
-                        course_id: enrollment.course_id,
-                        granted_by: currentUser.id
-                    }, {
-                        onConflict: "enrollment_id"
-                    });
-
-            if (accessError) {
-                throw accessError;
-            }
-
-            msg("Pagamento aprovado e acesso ao curso concedido.");
-
-            await Promise.all([
-                loadEnrollments(),
-                loadMembers()
-            ]);
-
-        } catch (error) {
-            msg(
-                "Não foi possível concluir a aprovação: " +
-                error.message +
-                ". Verifica o estado do pagamento e do acesso antes de repetir.",
-                "error"
-            );
-        }
+    if (!confirm("Confirmas que recebeste este pagamento?")) {
+        return;
     }
+
+    try {
+        const { error } = await supabaseClient.rpc(
+            "approve_unij_payment",
+            {
+                p_payment_id: payment.id
+            }
+        );
+
+        if (error) throw error;
+
+        msg(
+            "Pagamento aprovado e acesso ao curso concedido."
+        );
+
+        await Promise.all([
+            loadEnrollments(),
+            loadMembers()
+        ]);
+
+    } catch (error) {
+        msg(
+            "Não foi possível aprovar o pagamento: " +
+            error.message,
+            "error"
+        );
+    }
+}
 
     // ==========================================
     // REJEITAR PAGAMENTO
@@ -1573,8 +1531,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 .order("full_name"),
 
             supabaseClient
-    .from("course_access")
-    .select("id,enrollment_id,user_id,course_id,granted_by,granted_at"),
+                .from("course_access")
+                .select("*"),
 
             supabaseClient
                 .from("courses")
@@ -1589,9 +1547,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (accessResult.error || coursesResult.error) {
             const error = accessResult.error || coursesResult.error;
-
-console.error("Erro course_access:", accessResult.error);
-console.error("Erro courses:", coursesResult.error);
             memberList.textContent = error.message;
             msg("Erro ao consultar acessos: " + error.message, "error");
             return;
