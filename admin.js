@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const BUCKET = "unij-private";
+const PROOFS_BUCKET = "unij-proofs";
     const MAX_FILE_SIZE = 30 * 1024 * 1024;
     const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
