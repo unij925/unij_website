@@ -1348,13 +1348,13 @@ async function loadMemberCourses(user) {
 
         const user = await verifyMember();
 
-        if (!user) return;
+if (!user) return;
 
-        await Promise.all([
-            loadArticles(),
-            loadBooks()
-        ]);
-
+await Promise.all([
+    loadArticles(),
+    loadBooks(),
+    loadMemberCourses(user)
+]);
     } catch (error) {
 
         console.error("Erro ao iniciar área de membros:", error);
