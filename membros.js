@@ -282,6 +282,32 @@ let memberCourses = [];
         return data.signedUrl;
 
     }
+// ====================================
+// COPIAR DADOS DE PAGAMENTO
+// ====================================
+
+async function copyPaymentData(value, button) {
+    if (!value) return;
+
+    try {
+        await navigator.clipboard.writeText(value);
+
+        const original = button.textContent;
+
+        button.textContent = "Copiado!";
+
+        setTimeout(() => {
+            button.textContent = original;
+        }, 2000);
+
+    } catch (error) {
+        window.prompt(
+            "Copie o dado abaixo:",
+            value
+        );
+    }
+}
+    
     // ====================================
 // MÉTODOS DE PAGAMENTO
 // ====================================
