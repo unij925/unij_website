@@ -299,9 +299,22 @@ let memberCourses = [];
         } = await supabaseClient.auth.getUser();
 
         if (error || !user) {
-            window.location.replace("./login.html");
-            return null;
-        }
+    const destino = new URL(
+        "./login.html",
+        window.location.href
+    );
+
+    const curso = new URLSearchParams(
+        window.location.search
+    ).get("curso");
+
+    if (curso) {
+        destino.searchParams.set("curso", curso);
+    }
+
+    window.location.replace(destino.toString());
+    return null;
+}
 
         const { data: profile, error: profileError } =
             await supabaseClient
