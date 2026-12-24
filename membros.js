@@ -281,7 +281,338 @@ let memberCourses = [];
         return data.signedUrl;
 
     }
+// ====================================
+// INSCRIÇÕES E CURSOS
+// ====================================
 
+function getCourseStatus(status) {
+    const statuses = {
+        pending_payment: "Pagamento pendente",
+        awaiting_validation: "A aguardar validação",
+        approved: "Inscrição aprovada",
+        rejected: "Inscrição rejeitada",
+        cancelled: "Inscrição cancelada"
+    };
+
+    return statuses[status] || "Estado desconhecido";
+}
+
+
+function formatCoursePrice(course) {
+    const price = Number(course.price || 0);
+
+    return new Intl.NumberFormat("pt-PT", {
+        style: "currency",
+        currency: course.currency || "AOA"
+    }).format(price);
+}
+
+
+function clearRequestedCourse() {
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("curso");
+
+    window.history.replaceState(
+        {},
+        "",
+        url.toString()
+    );
+}
+
+
+function createCourseCard(course, enrollment, user) {
+    const card = document.createElement("article");
+    card.className = "member-course-card";
+
+    const title = document.createElement("h3");
+    title.textContent = course.title;
+
+    const description = document.createElement("p");
+    description.className = "member-course-description";
+    description.textContent =
+        course.description || "Sem descrição disponível.";
+
+    const details = document.createElement("div");
+    details.className = "member-course-details";
+
+    const duration = document.createElement("span");
+    duration.textContent =
+        "Duração: " + (course.duration || "A definir");
+
+    const price = document.createElement("strong");
+    price.textContent = formatCoursePrice(course);
+
+    details.append(duration, price);
+
+    const status = document.createElement("div");
+    status.className = "member-course-status";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "member-course-button";
+
+    if (enrollment) {
+        status.textContent =
+            getCourseStatus(enrollment.status);
+
+        status.dataset.status = enrollment.status;
+
+        if (enrollment.status === "approved") {
+            button.textContent = "Curso aprovado";
+        } else {
+            button.textContent = "Inscrição registada";
+        }
+
+        button.disabled = true;
+
+    } else {
+        status.textContent = "Inscrição não concluída";
+        status.dataset.status = "new";
+
+        button.textContent = "Completar inscrição";
+
+        button.addEventListener("click", () => {
+            completeCourseEnrollment(
+                course,
+                user,
+                button
+            );
+        });
+    }
+
+    card.append(
+        title,
+        description,
+        details,
+        status,
+        button
+    );
+
+    return card;
+}
+
+
+function renderMemberCourses(user) {
+    courseGrid.replaceChildren();
+
+    if (!memberCourses.length) {
+        courseFeedback.textContent =
+            "Ainda não possui inscrições em cursos.";
+
+        return;
+    }
+
+    memberCourses.forEach(course => {
+        const enrollment = memberEnrollments.find(
+            item => item.course_id === course.id
+        );
+
+        const card = createCourseCard(
+            course,
+            enrollment,
+            user
+        );
+
+        courseGrid.append(card);
+    });
+}
+
+
+async function completeCourseEnrollment(
+    course,
+    user,
+    button
+) {
+    button.disabled = true;
+    button.textContent = "A processar inscrição...";
+
+    try {
+        // Confirmar se a inscrição já existe
+        const { data: existing, error: checkError } =
+            await supabaseClient
+                .from("enrollments")
+                .select("id")
+                .eq("course_id", course.id)
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (checkError) throw checkError;
+
+        if (!existing) {
+            const { error: insertError } =
+                await supabaseClient
+                    .from("enrollments")
+                    .insert({
+                        course_id: course.id,
+                        user_id: user.id,
+                        status: "pending_payment"
+                    });
+
+            if (
+                insertError &&
+                insertError.code !== "23505"
+            ) {
+                throw insertError;
+            }
+        }
+
+        clearRequestedCourse();
+
+        await loadMemberCourses(user);
+
+        courseFeedback.textContent =
+            "Inscrição registada com sucesso. " +
+            "O pagamento encontra-se pendente.";
+
+    } catch (error) {
+        console.error(
+            "Erro ao concluir inscrição:",
+            error
+        );
+
+        courseFeedback.textContent =
+            "Não foi possível concluir a inscrição: " +
+            error.message;
+
+        button.disabled = false;
+        button.textContent = "Tentar novamente";
+    }
+}
+
+
+async function loadMemberCourses(user) {
+    if (!courseFeedback || !courseGrid) {
+        console.warn(
+            "A secção dos cursos não foi encontrada."
+        );
+        return;
+    }
+
+    courseFeedback.textContent =
+        "A carregar os seus cursos...";
+
+    courseGrid.replaceChildren();
+
+    try {
+        // 1. Obter inscrições do membro
+        const {
+            data: enrollments,
+            error: enrollmentError
+        } = await supabaseClient
+            .from("enrollments")
+            .select("id, course_id, status, created_at")
+            .eq("user_id", user.id)
+            .order("created_at", {
+                ascending: false
+            });
+
+        if (enrollmentError) throw enrollmentError;
+
+        memberEnrollments = enrollments || [];
+
+        // 2. Reunir os cursos das inscrições
+        const courseIds = memberEnrollments.map(
+            item => item.course_id
+        );
+
+        // Validar o identificador recebido no endereço
+        const validRequestedCourse =
+            requestedCourseId &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(requestedCourseId);
+
+        if (validRequestedCourse) {
+            courseIds.push(requestedCourseId);
+        }
+
+        const uniqueIds = [...new Set(courseIds)];
+
+        if (!uniqueIds.length) {
+            memberCourses = [];
+
+            renderMemberCourses(user);
+
+            if (requestedCourseId) {
+                courseFeedback.textContent =
+                    "O curso seleccionado não é válido.";
+            }
+
+            return;
+        }
+
+        // 3. Obter os dados dos cursos
+        const {
+            data: courses,
+            error: courseError
+        } = await supabaseClient
+            .from("courses")
+            .select(
+                "id, title, description, duration, price, currency"
+            )
+            .in("id", uniqueIds)
+            .eq("is_published", true);
+
+        if (courseError) throw courseError;
+
+        memberCourses = courses || [];
+
+        // Colocar o curso seleccionado no início
+        if (validRequestedCourse) {
+            memberCourses.sort((a, b) => {
+                if (a.id === requestedCourseId) return -1;
+                if (b.id === requestedCourseId) return 1;
+                return 0;
+            });
+        }
+
+        // 4. Apresentar os cursos
+        renderMemberCourses(user);
+
+        const selectedCourse = memberCourses.find(
+            course => course.id === requestedCourseId
+        );
+
+        if (requestedCourseId && !validRequestedCourse) {
+            courseFeedback.textContent =
+                "O identificador do curso não é válido.";
+
+        } else if (
+            validRequestedCourse &&
+            !selectedCourse
+        ) {
+            courseFeedback.textContent =
+                "O curso seleccionado não está disponível.";
+
+        } else if (selectedCourse) {
+            const alreadyEnrolled =
+                memberEnrollments.some(
+                    item =>
+                        item.course_id ===
+                        selectedCourse.id
+                );
+
+            courseFeedback.textContent =
+                alreadyEnrolled
+                    ? "Já possui uma inscrição neste curso."
+                    : "Conclua a sua inscrição no curso seleccionado.";
+
+        } else if (memberCourses.length) {
+            courseFeedback.textContent =
+                "Consulte abaixo as suas inscrições.";
+        }
+
+    } catch (error) {
+        console.error(
+            "Erro ao carregar cursos:",
+            error
+        );
+
+        courseFeedback.textContent =
+            "Não foi possível carregar os cursos: " +
+            error.message;
+    }
+}
 
     // ======================================
     // PROTECÇÃO DA PÁGINA
