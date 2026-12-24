@@ -1419,19 +1419,203 @@ async function signedProofUrl(filePath) {
                                         "noopener,noreferrer"
                                     );
                                 } catch (error) {
-                                    msg(
-                                        "Erro ao abrir comprovativo: " + error.message,
-                                        "error"
-                                    );
-                                }
-                            }
-                        )
-                    );
-                }
+
+async function loadEnrollments() {
+    enrollmentList.textContent = "A carregar inscrições...";
+
+    const [
+        enrollmentResult,
+        courseResult,
+        paymentResult,
+        profileResult,
+        settingsResult
+    ] = await Promise.all([
+        supabaseClient
+            .from("enrollments")
+            .select("*")
+            .order("created_at", { ascending: false }),
+
+        supabaseClient
+            .from("courses")
+            .select("id,title"),
+
+        supabaseClient
+            .from("payments")
+            .select("*")
+            .order("created_at", { ascending: false }),
+
+        supabaseClient
+            .from("profiles")
+            .select("id,full_name"),
+
+        supabaseClient
+            .from("payment_settings")
+            .select("id,provider,method")
+    ]);
+
+    const results = [
+        enrollmentResult,
+        courseResult,
+        paymentResult,
+        profileResult,
+        settingsResult
+    ];
+
+    const failed = results.find(result => result.error);
+
+    if (failed) {
+        enrollmentList.textContent = failed.error.message;
+        msg(
+            "Erro ao carregar inscrições e pagamentos: " +
+            failed.error.message,
+            "error"
+        );
+        return;
+    }
+
+    const courses = new Map(
+        (courseResult.data || []).map(course => [
+            course.id,
+            course.title
+        ])
+    );
+
+    const profiles = new Map(
+        (profileResult.data || []).map(profile => [
+            profile.id,
+            profile.full_name
+        ])
+    );
+
+    const settings = new Map(
+        (settingsResult.data || []).map(setting => [
+            setting.id,
+            setting.provider || setting.method
+        ])
+    );
+
+    const payments = paymentResult.data || [];
+
+    enrollmentList.replaceChildren();
+
+    if (!enrollmentResult.data?.length) {
+        enrollmentList.textContent =
+            "Ainda não existem inscrições.";
+        return;
+    }
+
+    for (const enrollment of enrollmentResult.data) {
+        const item = element("article", "admin-item");
+        const info = element("div");
+        const actions = element("div", "admin-actions");
+
+        const enrollmentPayments = payments.filter(
+            payment => payment.enrollment_id === enrollment.id
+        );
+
+        const memberName =
+            profiles.get(enrollment.user_id) ||
+            enrollment.user_id;
+
+        info.append(
+            element(
+                "h3",
+                "",
+                courses.get(enrollment.course_id) || "Curso"
+            ),
+            element("p", "", "Estudante: " + memberName),
+            element(
+                "p",
+                "",
+                "Estado da inscrição: " + enrollment.status
+            )
+        );
+
+        if (!enrollmentPayments.length) {
+            info.append(
+                element("p", "", "Sem pagamento registado.")
+            );
+        }
+
+        for (const payment of enrollmentPayments) {
+            const paymentInfo = element(
+                "div",
+                "admin-payment-history"
+            );
+
+            const provider =
+                settings.get(payment.payment_setting_id) ||
+                payment.method ||
+                "Não indicado";
+
+            paymentInfo.append(
+                element(
+                    "h4",
+                    "",
+                    "Pagamento: " + payment.status
+                ),
+                element(
+                    "p",
+                    "",
+                    "Valor: " +
+                    (payment.amount ?? "Não indicado") +
+                    " Kz"
+                ),
+                element(
+                    "p",
+                    "",
+                    "Método: " + provider
+                ),
+                element(
+                    "p",
+                    "",
+                    "Data: " +
+                    new Date(payment.created_at).toLocaleString("pt-PT")
+                )
+            );
+
+            if (payment.admin_note) {
+                paymentInfo.append(
+                    element(
+                        "p",
+                        "",
+                        "Observação do administrador: " +
+                        payment.admin_note
+                    )
+                );
             }
 
-            if (payment?.status === "pending") {
-                actions.append(
+            if (payment.proof_path) {
+                const proofButton = button(
+                    "Ver comprovativo",
+                    "admin-button secondary",
+                    async () => {
+                        try {
+                            const url = await signedProofUrl(
+                                payment.proof_path
+                            );
+
+                            window.open(
+                                url,
+                                "_blank",
+                                "noopener,noreferrer"
+                            );
+
+                        } catch (error) {
+                            msg(
+                                "Erro ao abrir comprovativo: " +
+                                error.message,
+                                "error"
+                            );
+                        }
+                    }
+                );
+
+                paymentInfo.appendChild(proofButton);
+            }
+
+            if (payment.status === "pending") {
+                paymentInfo.append(
                     button(
                         "Aprovar pagamento",
                         "admin-button",
@@ -1445,10 +1629,14 @@ async function signedProofUrl(filePath) {
                 );
             }
 
-            item.append(info, actions);
-            enrollmentList.appendChild(item);
+            info.appendChild(paymentInfo);
         }
+
+        item.append(info, actions);
+        enrollmentList.appendChild(item);
     }
+}
+
 
     // ==========================================
     // APROVAR PAGAMENTO
