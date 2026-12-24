@@ -26,7 +26,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dialogImage = $("memberDialogImage");
     const dialogContent = $("memberDialogContent");
     const dialogPdf = $("memberDialogPdf");
+// ====================================
+// CURSOS DO MEMBRO
+// ====================================
 
+const courseFeedback = $("memberCourseFeedback");
+const courseGrid = $("memberCourseGrid");
+
+const requestedCourseId =
+    new URLSearchParams(window.location.search).get("curso");
+
+let memberEnrollments = [];
+let memberCourses = [];
+    
     const BUCKET = "unij-private";
     const PER_PAGE = 8;
 
