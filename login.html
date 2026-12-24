@@ -9,9 +9,7 @@
 Uni<span style="color:#b5122b !important;">J</span>
 
 </h1>  
-    <p>Universo Jurídico</p>  
-    
-    <!-- ESCOLHA DA ÁREA -->  
+    <p>Universo Jurídico</p>  <!-- ESCOLHA DA ÁREA -->  
 <div class="auth-tabs">  
   <button type="button" id="memberTab" class="active">  
     Área dos membros  
@@ -140,22 +138,20 @@ Uni<span style="color:#b5122b !important;">J</span>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-  // VERIFICAR A LIGAÇÃO AO SUPABASE
   const supabaseClient = window.supabaseClient;
 
   if (!supabaseClient) {
 
-    const mensagem = document.getElementById("authMessage");
+    const mensagem =
+      document.getElementById("authMessage");
 
     if (mensagem) {
+
       mensagem.textContent =
         "Erro de ligação: a configuração do Supabase não foi carregada.";
+
       mensagem.style.color = "#b5122b";
     }
-
-    console.error(
-      "Supabase não inicializado. Verifica o ficheiro config.js."
-    );
 
     return;
   }
