@@ -282,6 +282,29 @@ let memberCourses = [];
         return data.signedUrl;
 
     }
+    // ====================================
+// MÉTODOS DE PAGAMENTO
+// ====================================
+
+async function loadPaymentMethods() {
+    const { data, error } = await supabaseClient
+        .from("payment_settings")
+        .select(
+            "id, method, provider, account_holder, " +
+            "iban, account_number, phone_number, " +
+            "instructions, is_active"
+        )
+        .eq("is_active", true)
+        .order("created_at", {
+            ascending: false
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    paymentMethods = data || [];
+}
 // ====================================
 // INSCRIÇÕES E CURSOS
 // ====================================
