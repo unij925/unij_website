@@ -689,6 +689,27 @@ async function loadMemberCourses(user) {
 
         memberEnrollments = enrollments || [];
 
+        const { data: payments, error: paymentError } =
+    await supabaseClient
+        .from("payments")
+        .select(`
+            id,
+            enrollment_id,
+            method,
+            payment_setting_id,
+            amount,
+            status,
+            proof_path,
+            admin_note,
+            created_at
+        `)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+if (paymentError) throw paymentError;
+
+memberPayments = payments || [];
+
         // 2. Reunir os cursos das inscrições
         const courseIds = memberEnrollments.map(
             item => item.course_id
