@@ -38,7 +38,8 @@ const requestedCourseId =
 
 let memberEnrollments = [];
 let memberCourses = [];
-    let paymentMethods = [];
+let paymentMethods = [];
+let memberPayments = [];
     
     const BUCKET = "unij-private";
     const PROOFS_BUCKET = "unij-proofs";
