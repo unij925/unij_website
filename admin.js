@@ -1477,42 +1477,38 @@ document.addEventListener("DOMContentLoaded", () => {
     // REJEITAR PAGAMENTO
     // ==========================================
 
-    async function rejectPayment(payment) {
-        const note = prompt("Indica o motivo da rejeição:");
+   async function rejectPayment(payment) {
+    const note = prompt("Indica o motivo da rejeição:");
 
-        if (note === null) return;
+    if (note === null) return;
 
-        const { data, error } = await supabaseClient
-            .from("payments")
-            .update({
-                status: "rejected",
-                admin_note: note.trim() || "Comprovativo rejeitado.",
-                validated_by: currentUser.id,
-                validated_at: new Date().toISOString()
-            })
-            .eq("id", payment.id)
-            .eq("status", "pending")
-            .select("id")
-            .maybeSingle();
+    try {
+        const { error } = await supabaseClient.rpc(
+            "reject_unij_payment",
+            {
+                p_payment_id: payment.id,
+                p_admin_note: note.trim() || "Comprovativo rejeitado."
+            }
+        );
 
-        if (error) {
-            msg("Erro ao rejeitar pagamento: " + error.message, "error");
-            return;
-        }
+        if (error) throw error;
 
-        if (!data) {
-            msg(
-                "Este pagamento já foi processado ou deixou de estar pendente.",
-                "warning"
-            );
-            return;
-        }
+        msg(
+            "Pagamento rejeitado. A inscrição foi actualizada."
+        );
 
-        msg("Pagamento rejeitado. O acesso ao curso não foi concedido.");
+        await Promise.all([
+            loadEnrollments(),
+            loadMembers()
+        ]);
 
-        await loadEnrollments();
+    } catch (error) {
+        msg(
+            "Erro ao rejeitar pagamento: " + error.message,
+            "error"
+        );
     }
-
+}
     // =====================================================
     // MEMBROS E ACESSOS
     // =====================================================
