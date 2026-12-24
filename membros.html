@@ -443,6 +443,210 @@
         font-size: 10px;
     }
                 }
+
+        /* =========================================
+   ÁREA DE MEMBRO — OS MEUS CURSOS
+========================================= */
+
+.member-courses {
+    width: 100%;
+    margin: 35px 0;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 18px;
+    box-sizing: border-box;
+}
+
+.member-courses-header {
+    margin-bottom: 24px;
+}
+
+.member-courses-kicker {
+    display: inline-block;
+    color: #b5122b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.member-courses-header h2 {
+    margin: 0 0 8px;
+    color: #171717;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.member-courses-header p {
+    margin: 0;
+    color: #666666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.member-course-feedback {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border-left: 3px solid #b5122b;
+    background: #faf4f5;
+    color: #444444;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.member-course-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 270px), 1fr)
+    );
+    gap: 18px;
+}
+
+.member-course-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 14px;
+    transition: transform .25s ease,
+                box-shadow .25s ease,
+                border-color .25s ease;
+}
+
+.member-course-card:hover {
+    transform: translateY(-3px);
+    border-color: #b5122b;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+}
+
+.member-course-card h3 {
+    margin: 0;
+    color: #171717;
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.member-course-description {
+    margin: 0;
+    color: #666666;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.member-course-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.member-course-details span {
+    color: #666666;
+    font-size: 13px;
+}
+
+.member-course-details strong {
+    color: #b5122b;
+    font-size: 16px;
+}
+
+.member-course-status {
+    align-self: flex-start;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f2f2f2;
+    color: #555555;
+}
+
+.member-course-status[data-status="pending_payment"],
+.member-course-status[data-status="awaiting_validation"] {
+    background: #fff4d6;
+    color: #8a5a00;
+}
+
+.member-course-status[data-status="approved"] {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.member-course-status[data-status="rejected"],
+.member-course-status[data-status="cancelled"] {
+    background: #fce5e8;
+    color: #a3152c;
+}
+
+.member-course-status[data-status="new"] {
+    background: #f2f2f2;
+    color: #555555;
+}
+
+.member-course-button {
+    width: 100%;
+    margin-top: auto;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #b5122b;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.member-course-button:hover:not(:disabled) {
+    background: #800d20;
+}
+
+.member-course-button:disabled {
+    background: #eeeeee;
+    color: #666666;
+    cursor: default;
+}
+
+.member-course-button:focus-visible {
+    outline: 3px solid #b5122b;
+    outline-offset: 3px;
+}
+
+/* ADAPTAÇÃO PARA TELEMÓVEIS */
+
+@media (max-width: 600px) {
+    .member-courses {
+        margin: 22px 0;
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+
+    .member-courses-header h2 {
+        font-size: 22px;
+    }
+
+    .member-course-card {
+        padding: 17px;
+    }
+
+    .member-course-card h3 {
+        font-size: 17px;
+    }
+
+    .member-course-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
