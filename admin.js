@@ -1573,8 +1573,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 .order("full_name"),
 
             supabaseClient
-                .from("course_access")
-                .select("*"),
+    .from("course_access")
+    .select("id,enrollment_id,user_id,course_id,granted_by,granted_at"),
 
             supabaseClient
                 .from("courses")
@@ -1589,6 +1589,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (accessResult.error || coursesResult.error) {
             const error = accessResult.error || coursesResult.error;
+
+console.error("Erro course_access:", accessResult.error);
+console.error("Erro courses:", coursesResult.error);
             memberList.textContent = error.message;
             msg("Erro ao consultar acessos: " + error.message, "error");
             return;
