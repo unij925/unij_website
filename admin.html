@@ -1,416 +1,638 @@
-<!DOCTYPE html>  <html lang="pt-AO">  
-<head>  
-  <meta charset="UTF-8">  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-  <meta name="theme-color" content="#b5122b">  
-  <meta name="description" content="Painel de administração da UniJ.">  
-  <title>Administração | UniJ</title>    <link rel="stylesheet" href="./CSS/style.css">    <style>  
-    body {  
-      background: #f4f4f4;  
-    }  
-  
-    .admin-container {  
-      width: min(100% - 30px, 1100px);  
-      margin: 35px auto;  
-    }  
-  
-    .admin-header {  
-      display: flex;  
-      justify-content: space-between;  
-      align-items: center;  
-      flex-wrap: wrap;  
-      gap: 15px;  
-      margin-bottom: 25px;  
-    }  
-  
-    .admin-header h1 {  
-      margin-bottom: 5px;  
-    }  
-  
-    .admin-panel {  
-      background: #fff;  
-      color: #222;  
-      padding: 24px;  
-      border-radius: 12px;  
-      margin-bottom: 25px;  
-      box-shadow: 0 3px 15px rgba(0,0,0,.07);  
-    }  
-  
-    .admin-panel h2 {  
-      margin-top: 0;  
-      color: #b5122b;  
-    }  
-  
-    .admin-panel h3 {  
-      margin-top: 0;  
-    }  
-  
-    .admin-form {  
-      display: grid;  
-      gap: 14px;  
-    }  
-  
-    .admin-form input,  
-    .admin-form textarea,  
-    .admin-form select {  
-      width: 100%;  
-      padding: 12px;  
-      border: 1px solid #ccc;  
-      border-radius: 7px;  
-      font: inherit;  
-      box-sizing: border-box;  
-      background: #fff;  
-      color: #222;  
-    }  
-  
-    .admin-form textarea {  
-      min-height: 100px;  
-      resize: vertical;  
-    }  
-  
-    #articleContent {  
-      min-height: 320px;  
-      line-height: 1.7;  
-    }  
-  
-    .admin-form label {  
-      font-weight: 600;  
-    }  
-  
-    .admin-button {  
-      border: 0;  
-      border-radius: 7px;  
-      padding: 11px 16px;  
-      cursor: pointer;  
-      background: #b5122b;  
-      color: #fff;  
-      font-weight: 600;  
-      font-size: 14px;  
-    }  
-  
-    .admin-button.secondary {  
-      background: #333;  
-    }  
-  
-    .admin-button.danger {  
-      background: #8b1111;  
-    }  
-  
-    .admin-button:disabled {  
-      opacity: .6;  
-      cursor: not-allowed;  
-    }  
-  
-    .admin-actions {  
-      display: flex;  
-      flex-wrap: wrap;  
-      gap: 8px;  
-    }  
-  
-    .admin-list {  
-      display: grid;  
-      gap: 13px;  
-    }  
-  
-    .admin-item {  
-      border: 1px solid #ddd;  
-      border-radius: 9px;  
-      padding: 15px;  
-      display: flex;  
-      justify-content: space-between;  
-      align-items: center;  
-      flex-wrap: wrap;  
-      gap: 12px;  
-    }  
-  
-    .admin-item h3 {  
-      margin: 0 0 7px;  
-      color: #222;  
-    }  
-  
-    .admin-item p {  
-      margin: 4px 0;  
-    }  
-  
-    .admin-status {  
-      font-size: 13px;  
-      color: #555;  
-    }  
-  
-    .admin-message {  
-      padding: 12px;  
-      border-radius: 7px;  
-      margin-bottom: 18px;  
-      display: none;  
-      overflow-wrap: anywhere;  
-    }  
-  
-    .admin-message.success {  
-      display: block;  
-      background: #e5f5e9;  
-      color: #17652b;  
-    }  
-  
-    .admin-message.error {  
-      display: block;  
-      background: #fde8e8;  
-      color: #9b1717;  
-    }  
-  
-    .admin-message.info {  
-      display: block;  
-      background: #e8f1ff;  
-      color: #174b85;  
-    }  
-  
-    .admin-note {  
-      font-size: 13px;  
-      color: #666;  
-      line-height: 1.6;  
-    }  
-  
-    .admin-section-label {  
-      margin-bottom: 15px;  
-      padding-bottom: 10px;  
-      border-bottom: 1px solid #eee;  
-    }  
-  
-    .admin-current-file {  
-      padding: 10px;  
-      background: #f4f4f4;  
-      border-radius: 7px;  
-      font-size: 13px;  
-      overflow-wrap: anywhere;  
-    }  
-  
-    .admin-tabs {  
-      display: flex;  
-      flex-wrap: wrap;  
-      gap: 10px;  
-      margin-bottom: 25px;  
-    }  
-  
-    .admin-tabs a {  
-      display: inline-block;  
-      text-decoration: none;  
-      padding: 10px 15px;  
-      border-radius: 7px;  
-      background: #333;  
-      color: white;  
-      font-size: 14px;  
-    }  
-  
-    .admin-tabs a:hover {  
-      background: #b5122b;  
-    }  
-  
-    @media (max-width: 600px) {  
-      .admin-panel {  
-        padding: 17px;  
-      }  
-  
-      .admin-item {  
-        align-items: flex-start;  
-      }  
-  
-      .admin-actions {  
-        width: 100%;  
-      }  
-  
-      .admin-actions button {  
-        flex: 1;  
-      }  
-    }  
-  </style>  </head>  <body>    <main class="admin-container">  <header class="admin-header">  
-  <div>  
-    <h1>Administração UniJ</h1>  
-    <p>Gestão de livros e artigos da plataforma.</p>  
-  </div>  
 
-  <button id="logoutButton" class="admin-button secondary">  
-    Terminar sessão  
-  </button>  
-</header>  
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#b5122b">
+    <meta name="description" content="Painel de administração da UniJ.">
 
-<div id="adminMessage" class="admin-message"></div>  
+    <title>Administração | UniJ</title>
 
-<div id="adminApp" hidden>  
+    <link rel="stylesheet" href="./CSS/style.css">
 
-  <nav class="admin-tabs">  
-    <a href="#livros">Gestão de livros</a>  
-    <a href="#artigos">Gestão de artigos</a>  
-    <a href="./index.html">Voltar ao portal</a>  
-  </nav>  
+    <style>
+        :root {
+            --primary: #b5122b;
+            --primary-dark: #8f0e21;
+            --background: #f4f5f7;
+            --surface: #fff;
+            --text: #202124;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --radius: 12px;
+        }
 
-  <!-- ================================= -->  
-  <!-- GESTÃO DE LIVROS -->  
-  <!-- ================================= -->  
+        * {
+            box-sizing: border-box;
+        }
 
-  <section class="admin-panel" id="livros">  
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
 
-    <div class="admin-section-label">  
-      <h2>Gestão de livros</h2>  
-      <p>Carrega e administra os livros em PDF da UniJ.</p>  
-    </div>  
+        button, input, textarea, select {
+            font: inherit;
+        }
 
-    <form id="bookForm" class="admin-form">  
+        button {
+            cursor: pointer;
+        }
 
-      <label for="bookTitle">Título do livro</label>  
-      <input type="text" id="bookTitle" required>  
+        .admin-header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
 
-      <label for="bookAuthor">Autor</label>  
-      <input type="text" id="bookAuthor">  
+        .admin-header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
 
-      <label for="bookDescription">Descrição</label>  
-      <textarea id="bookDescription"></textarea>  
+        .admin-header p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            opacity: .85;
+        }
 
-      <label for="bookCategory">Categoria</label>  
-      <select id="bookCategory" required>  
-        <option value="">Seleccionar categoria</option>  
-        <option value="Penal">Direito Penal</option>  
-        <option value="Civil">Direito Civil</option>  
-        <option value="Constitucional">Direito Constitucional</option>  
-        <option value="Processual">Direito Processual</option>  
-        <option value="Académico">Académico</option>  
-        <option value="Economia">Economia</option>  
-        <option value="Outros">Outros</option>  
-      </select>  
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            min-height: calc(100vh - 75px);
+        }
 
-      <label for="bookFile">Ficheiro PDF</label>  
-      <input  
-        type="file"  
-        id="bookFile"  
-        accept="application/pdf,.pdf"  
-        required  
-      >  
+        .admin-sidebar {
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 20px 12px;
+        }
 
-      <p class="admin-note">  
-        Tamanho máximo permitido: 30 MB.  
-      </p>  
+        .admin-sidebar h3 {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin: 10px 0;
+        }
 
-      <button type="submit" id="saveBookButton" class="admin-button">  
-        Carregar e guardar livro  
-      </button>  
+        .admin-sidebar a {
+            display: block;
+            color: #333;
+            text-decoration: none;
+            padding: 12px;
+            margin: 4px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
 
-    </form>  
+        .admin-sidebar a:hover,
+        .admin-sidebar a.active {
+            background: #fbecef;
+            color: var(--primary);
+        }
 
-  </section>  
+        .admin-main {
+            padding: 25px;
+            min-width: 0;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
 
-  <section class="admin-panel">  
+        .admin-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 22px;
+        }
 
-    <h2>Livros registados</h2>  
+        .admin-section h2 {
+            margin: 0 0 8px;
+            font-size: 21px;
+        }
 
-    <div id="bookList" class="admin-list">  
-      A carregar livros...  
-    </div>  
+        .section-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
 
-  </section>  
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
 
-  <!-- ================================= -->  
-  <!-- GESTÃO DE ARTIGOS -->  
-  <!-- ================================= -->  
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
 
-  <section class="admin-panel" id="artigos">  
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
 
-    <div class="admin-section-label">  
-      <h2>Gestão de artigos</h2>  
-      <p>Escreve, guarda e publica artigos jurídicos.</p>  
-    </div>  
+        .form-group label {
+            font-weight: 600;
+            font-size: 13px;
+        }
 
-    <form id="articleForm" class="admin-form">  
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            outline: none;
+        }
 
-      <input type="hidden" id="articleId">  
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+        }
 
-      <label for="articleTitle">Título do artigo</label>  
-      <input  
-        type="text"  
-        id="articleTitle"  
-        placeholder="Escreve o título do artigo"  
-        required  
-      >  
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
 
-      <label for="articleDescription">Resumo do artigo</label>  
-      <textarea  
-        id="articleDescription"  
-        placeholder="Escreve uma breve apresentação do artigo"  
-      ></textarea>  
+        .admin-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 17px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
 
-      <label for="articleCategory">Categoria</label>  
-      <select id="articleCategory" required>  
-        <option value="">Seleccionar categoria</option>  
-        <option value="Constitucional">Direito Constitucional</option>  
-        <option value="Penal">Direito Penal</option>  
-        <option value="Civil">Direito Civil</option>  
-        <option value="Comercial">Direito Comercial</option>  
-        <option value="Economia">Economia</option>  
-        <option value="Finanças">Finanças</option>  
-        <option value="Administração">Administração Pública</option>  
-        <option value="Trabalho">Direito do Trabalho</option>  
-        <option value="Académico">Académico</option>  
-        <option value="Outros">Outros</option>  
-      </select>  
+        .admin-button:hover {
+            background: var(--primary-dark);
+        }
 
-      <label for="articleContent">Texto integral do artigo</label>  
-      <textarea  
-        id="articleContent"  
-        placeholder="Escreve aqui o artigo completo..."  
-        required  
-      ></textarea>  
+        .admin-button.secondary {
+            background: #6b7280;
+        }
 
-      <p class="admin-note">  
-        Escreve o texto completo. Podes separar o artigo em parágrafos  
-        e utilizar títulos e subtítulos.  
-      </p>  
+        .admin-button.danger {
+            background: #dc2626;
+        }
 
-      <label for="articleFile">Anexar PDF (opcional)</label>  
-      <input  
-        type="file"  
-        id="articleFile"  
-        accept="application/pdf,.pdf"  
-      >  
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+            margin-top: 5px;
+        }
 
-      <div id="articleCurrentFile" class="admin-current-file" hidden></div>  
+        .admin-list {
+            margin-top: 22px;
+            display: grid;
+            gap: 12px;
+        }
 
-      <p class="admin-note">  
-        Se não anexares um PDF, o artigo será publicado apenas em formato  
-        de leitura no portal. Tamanho máximo do PDF: 30 MB.  
-      </p>  
+        .admin-message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
 
-      <div class="admin-actions">  
-        <button  
-          type="submit"  
-          id="saveArticleButton"  
-          class="admin-button"  
-        >  
-          Guardar artigo como rascunho  
-        </button>  
+        .admin-message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
 
-        <button  
-          type="button"  
-          id="cancelArticleEdit"  
-          class="admin-button secondary"  
-          hidden  
-        >  
-          Cancelar edição  
-        </button>  
-      </div>  
+        .admin-message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
 
-    </form>  
+        .admin-message.warning {
+            display: block;
+            background: #fef3c7;
+            color: #92400e;
+        }
 
-  </section>  
+        .admin-message.info {
+            display: block;
+            background: #dbeafe;
+            color: #1e40af;
+        }
 
-  <section class="admin-panel">  
+        .admin-status {
+            padding: 12px;
+            border-radius: 8px;
+            background: #f9fafb;
+            color: var(--muted);
+            font-size: 13px;
+        }
 
-    <h2>Artigos registados</h2>  
+        .admin-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+        }
 
-    <div id="articleList" class="admin-list">  
-      A carregar artigos...  
-    </div>  
+        .admin-checkbox input {
+            width: auto;
+        }
 
-  </section>  
+        .preview-image {
+            max-width: 180px;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
 
-</div>
+        .admin-footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px;
+        }
 
-  </main>    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    <script src="./config.js"></script>    <script src="./admin.js" defer></script>  </body>  
-</html>  Esse é o admin.html
+        @media (max-width: 800px) {
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
 
+            .admin-sidebar {
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+                padding: 10px;
+            }
+
+            .admin-sidebar h3 {
+                display: none;
+            }
+
+            .admin-sidebar a {
+                white-space: nowrap;
+                margin: 0;
+            }
+
+            .admin-main {
+                padding: 14px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .admin-section {
+                padding: 16px;
+            }
+
+            .admin-header {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="admin-header">
+        <div>
+            <h1>UniJ — Administração</h1>
+            <p>Painel de gestão da plataforma Universo Jurídico</p>
+        </div>
+
+        <button type="button" class="admin-button secondary" id="logoutButton">
+            Terminar sessão
+        </button>
+    </header>
+
+    <div id="adminMessage" class="admin-message" role="status" aria-live="polite"></div>
+
+    <div id="adminApp" class="admin-layout" style="display:none;">
+
+        <aside class="admin-sidebar">
+            <div>
+                <h3>Gestão da plataforma</h3>
+
+                <a href="#cursos">📚 Cursos</a>
+                <a href="#pagamentos">💳 Pagamentos</a>
+                <a href="#inscricoes">📝 Inscrições</a>
+                <a href="#membros">👥 Membros</a>
+                <a href="#livros">📖 Biblioteca</a>
+                <a href="#artigos">📰 Artigos</a>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+
+            <!-- CURSOS -->
+            <section class="admin-section" id="cursos">
+                <h2>Gestão de cursos</h2>
+                <p class="section-description">
+                    Cria, edita e administra os cursos da Academia UniJ.
+                </p>
+
+                <form id="courseForm" class="admin-form">
+
+                    <input type="hidden" id="courseId">
+
+                    <div class="form-group full">
+                        <label for="courseTitle">Nome do curso</label>
+                        <input type="text" id="courseTitle" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="courseDescription">Descrição</label>
+                        <textarea id="courseDescription" required></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="courseSyllabus">Conteúdo programático</label>
+                        <textarea id="courseSyllabus"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="courseDuration">Duração</label>
+                        <input type="text" id="courseDuration" placeholder="Ex.: 3 meses">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="coursePrice">Preço</label>
+                        <input type="number" id="coursePrice" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="courseCover">Imagem de capa</label>
+                        <input type="file" id="courseCover" accept="image/jpeg,image/png,image/webp">
+                    </div>
+
+                    <div class="admin-actions">
+                        <button type="submit" class="admin-button" id="saveCourseButton">
+                            Guardar curso
+                        </button>
+
+                        <button type="button" class="admin-button secondary" id="cancelCourseEdit">
+                            Cancelar edição
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="courseList" class="admin-list">
+                    <div class="admin-status">Os cursos serão apresentados aqui.</div>
+                </div>
+            </section>
+
+            <!-- PAGAMENTOS -->
+            <section class="admin-section" id="pagamentos">
+                <h2>Configuração de pagamentos</h2>
+                <p class="section-description">
+                    Configura os meios de pagamento disponibilizados aos estudantes.
+                </p>
+
+                <form id="paymentSettingsForm" class="admin-form">
+
+                    <div class="form-group">
+                        <label for="paymentMethod">Método de pagamento</label>
+                        <input type="text" id="paymentMethod" placeholder="Ex.: Transferência bancária" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentProvider">Instituição ou provedor</label>
+                        <input type="text" id="paymentProvider">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentHolder">Titular</label>
+                        <input type="text" id="paymentHolder">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentIBAN">IBAN</label>
+                        <input type="text" id="paymentIBAN">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentAccount">Número da conta</label>
+                        <input type="text" id="paymentAccount">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentPhone">Telefone</label>
+                        <input type="tel" id="paymentPhone">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="paymentInstructions">Instruções de pagamento</label>
+                        <textarea id="paymentInstructions"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="admin-checkbox">
+                            <input type="checkbox" id="paymentActive" checked>
+                            Método de pagamento activo
+                        </label>
+                    </div>
+
+                    <div class="admin-actions">
+                        <button type="submit" class="admin-button" id="savePaymentButton">
+                            Guardar método
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="paymentSettingsList" class="admin-list">
+                    <div class="admin-status">Os métodos de pagamento serão apresentados aqui.</div>
+                </div>
+            </section>
+
+            <!-- INSCRIÇÕES -->
+            <section class="admin-section" id="inscricoes">
+                <h2>Inscrições e comprovativos</h2>
+                <p class="section-description">
+                    Analisa as inscrições, verifica os comprovativos e decide se o acesso ao curso deve ser concedido.
+                </p>
+
+                <div class="admin-status">
+                    As inscrições pendentes devem ser verificadas antes da aprovação.
+                    A aprovação do pagamento é necessária para conceder acesso às aulas.
+                </div>
+
+                <div id="enrollmentList" class="admin-list">
+                    <div class="admin-status">As inscrições serão apresentadas aqui.</div>
+                </div>
+            </section>
+
+            <!-- MEMBROS -->
+            <section class="admin-section" id="membros">
+                <h2>Membros da UniJ</h2>
+                <p class="section-description">
+                    Consulta os utilizadores e os acessos concedidos aos cursos.
+                </p>
+
+                <div id="memberList" class="admin-list">
+                    <div class="admin-status">Os membros serão apresentados aqui.</div>
+                </div>
+            </section>
+
+            <!-- LIVROS -->
+            <section class="admin-section" id="livros">
+                <h2>Biblioteca jurídica</h2>
+                <p class="section-description">
+                    Adiciona e administra livros e documentos da biblioteca.
+                </p>
+
+                <form id="bookForm" class="admin-form">
+
+                    <div class="form-group full">
+                        <label for="bookTitle">Título do livro</label>
+                        <input type="text" id="bookTitle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookAuthor">Autor</label>
+                        <input type="text" id="bookAuthor">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookCategory">Categoria</label>
+                        <input type="text" id="bookCategory">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="bookDescription">Descrição</label>
+                        <textarea id="bookDescription"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="bookFile">Ficheiro PDF (máximo 30 MB)</label>
+                        <input type="file" id="bookFile" accept="application/pdf" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <div id="bookPreview">
+                            <img id="bookPreviewImage" class="preview-image" alt="Pré-visualização da capa" hidden>
+                        </div>
+                    </div>
+
+                    <div class="admin-actions">
+                        <button type="submit" class="admin-button" id="saveBookButton">
+                            Guardar livro
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="bookList" class="admin-list">
+                    <div class="admin-status">Os livros serão apresentados aqui.</div>
+                </div>
+            </section>
+
+            <!-- ARTIGOS -->
+            <section class="admin-section" id="artigos">
+                <h2>Gestão de artigos</h2>
+                <p class="section-description">
+                    Publica, edita e administra os artigos jurídicos.
+                </p>
+
+                <form id="articleForm" class="admin-form">
+
+                    <input type="hidden" id="articleId">
+
+                    <div class="form-group full">
+                        <label for="articleTitle">Título do artigo</label>
+                        <input type="text" id="articleTitle" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="articleDescription">Resumo</label>
+                        <textarea id="articleDescription"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="articleCategory">Categoria</label>
+                        <input type="text" id="articleCategory">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="articleContent">Conteúdo do artigo</label>
+                        <textarea id="articleContent" style="min-height:250px;" required></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="articleImage">Imagem (JPG, PNG ou WEBP — máximo 5 MB)</label>
+                        <input type="file" id="articleImage" accept="image/jpeg,image/png,image/webp">
+                    </div>
+
+                    <div class="form-group full">
+                        <div id="articleImagePreview">
+                            <img id="articlePreviewImage" class="preview-image" alt="Pré-visualização da imagem" hidden>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="articleFile">Documento PDF opcional (máximo 30 MB)</label>
+                        <input type="file" id="articleFile" accept="application/pdf">
+                        <small id="articleCurrentFile"></small>
+                    </div>
+
+                    <div class="admin-actions">
+                        <button type="submit" class="admin-button" id="saveArticleButton">
+                            Publicar artigo
+                        </button>
+
+                        <button type="button" class="admin-button secondary" id="cancelArticleEdit">
+                            Cancelar edição
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="articleList" class="admin-list">
+                    <div class="admin-status">Os artigos serão apresentados aqui.</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="admin-footer">
+        UniJ — Universo Jurídico | Painel de Administração
+    </footer>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Configuração do Supabase -->
+    <script src="./JS/config.js"></script>
+
+    <!-- Lógica do painel -->
+    <script src="./JS/admin.js"></script>
+
+</body>
+</html>
