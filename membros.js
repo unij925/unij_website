@@ -1377,7 +1377,21 @@ if (!user) return;
 await Promise.all([
     loadArticles(),
     loadBooks(),
-    loadMemberCourses(user)
+    loadPaymentMethods()
+        .then(() => loadMemberCourses(user))
+        .catch(error => {
+            console.error(
+                "Erro ao carregar pagamentos:",
+                error
+            );
+
+            if (courseFeedback) {
+                courseFeedback.textContent =
+                    "Não foi possível carregar " +
+                    "os métodos de pagamento: " +
+                    error.message;
+            }
+        })
 ]);
     } catch (error) {
 
