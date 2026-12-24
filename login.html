@@ -236,31 +236,48 @@ document.addEventListener("DOMContentLoaded", () => {
     });  
   
   // IDENTIFICAR PERFIL E ENCAMINHAR  
-  async function encaminharUtilizador() {  
-  
-    const { data: { user }, error: userError } =  
-      await supabaseClient.auth.getUser();  
-  
-    if (userError || !user) {  
-      throw new Error("Não foi possível identificar a sessão.");  
-    }  
-  
-    const { data: perfil, error } = await supabaseClient  
-      .from("profiles")  
-      .select("role")  
-      .eq("id", user.id)  
-      .single();  
-  
-    if (error || !perfil) {  
-      throw new Error("Não foi possível identificar o perfil.");  
-    }  
-  
-    if (perfil.role === "admin") {  
-      window.location.href = "./admin.html";  
-    } else {  
-      window.location.href = "./membros.html";  
-    }  
-  }  
+  async function encaminharUtilizador() {
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error("Não foi possível identificar a sessão.");
+  }
+
+  const { data: perfil, error } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (error || !perfil) {
+    throw new Error("Não foi possível identificar o perfil.");
+  }
+
+  if (perfil.role === "admin") {
+    window.location.href = "./admin.html";
+    return;
+  }
+
+  const parametros = new URLSearchParams(
+    window.location.search
+  );
+
+  const curso = parametros.get("curso");
+
+  const destino = new URL(
+    "./membros.html",
+    window.location.href
+  );
+
+  if (curso) {
+    destino.searchParams.set("curso", curso);
+  }
+
+  window.location.href = destino.toString();
+
+}
   
   // INICIAR SESSÃO  
   loginForm.addEventListener("submit", async (event) => {  
