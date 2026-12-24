@@ -549,15 +549,23 @@ function createCourseCard(course, enrollment, user) {
         });
     }
 
-    card.append(
-        title,
-        description,
-        details,
-        status,
-        button
-    );
+   card.append(
+    title,
+    description,
+    details,
+    status,
+    button
+);
 
-    return card;
+// Mostrar dados apenas quando o pagamento está pendente
+if (
+    enrollment &&
+    enrollment.status === "pending_payment"
+) {
+    card.append(createPaymentSection());
+}
+
+return card;
 }
 
 
