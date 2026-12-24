@@ -246,7 +246,20 @@ const PROOFS_BUCKET = "unij-proofs";
 
         return data.signedUrl;
     }
+async function signedProofUrl(filePath) {
+    if (!filePath) {
+        throw new Error("Caminho do comprovativo não encontrado.");
+    }
 
+    const { data, error } = await supabaseClient
+        .storage
+        .from(PROOFS_BUCKET)
+        .createSignedUrl(filePath, 3600);
+
+    if (error) throw error;
+
+    return data.signedUrl;
+}
     // ==========================================
     // VERIFICAR ADMINISTRADOR
     // ==========================================
