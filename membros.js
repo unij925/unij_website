@@ -1430,7 +1430,7 @@ async function showMemberProfile(user) {
             return;
         }
 
-        memberName.textContent = "Olá, " + newName;
+        memberName.textContent = newName;
 
         profileFeedback.textContent =
             "Dados pessoais actualizados com sucesso.";
