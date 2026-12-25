@@ -1537,8 +1537,8 @@ async function showMemberProfile(user) {
                 await supabaseClient.storage
                     .from("unij-avatars")
                     .upload(
-                        `${user.id}/avatar`,
-                        file,
+    `${user.id}/avatar.${file.name.split(".").pop().toLowerCase()}`,
+    file,
                         {
                             upsert: true,
                             contentType: file.type,
