@@ -333,7 +333,7 @@ async function loadPaymentMethods() {
 
     paymentMethods = data || [];
 }
-    function createPaymentSection() {
+    function createPaymentSection(course, enrollment, user) {
     const section = document.createElement("div");
     section.className = "member-payment-section";
 
