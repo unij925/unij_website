@@ -738,11 +738,59 @@ function createCourseCard(course, enrollment, user) {
 
    card.append(
     title,
-    description,
-    details,
-    status,
-    button
+    message,
+    date,
+    status
 );
+
+// Botão para marcar como lida
+if (!notification.is_read) {
+
+    const readButton = document.createElement("button");
+
+    readButton.type = "button";
+    readButton.className = "notification-read-btn";
+    readButton.textContent = "Marcar como lida";
+
+    readButton.addEventListener("click", async () => {
+
+        readButton.disabled = true;
+        readButton.textContent = "A actualizar...";
+
+        try {
+
+            const { error } = await supabaseClient
+                .from("member_notifications")
+                .update({
+                    is_read: true
+                })
+                .eq("id", notification.id)
+                .eq("member_id", user.id);
+
+            if (error) throw error;
+
+            notification.is_read = true;
+
+            card.classList.remove("unread");
+            status.textContent = "Lida";
+            readButton.remove();
+
+        } catch (error) {
+
+            console.error("Erro ao actualizar notificação:", error);
+
+            readButton.disabled = false;
+            readButton.textContent = "Marcar como lida";
+
+            alert("Não foi possível marcar a notificação como lida.");
+
+        }
+
+    });
+
+    card.appendChild(readButton);
+
+}
 
     if (
     enrollment &&
