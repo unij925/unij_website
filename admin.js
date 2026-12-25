@@ -12,6 +12,95 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const BUCKET = "unij-private";
+    /* ==========================================
+   UNIJ - GERADOR AUTOMÁTICO DE CAPAS PDF
+   ========================================== */
+
+async function createBookCover(pdfFile) {
+
+    const pdfjs = await window.unijPDFJS;
+
+    const buffer = await pdfFile.arrayBuffer();
+
+    const loadingTask = pdfjs.getDocument({
+        data: new Uint8Array(buffer)
+    });
+
+    const pdf = await loadingTask.promise;
+
+    try {
+
+        // Extrair a primeira página
+        const page = await pdf.getPage(1);
+
+        const originalViewport = page.getViewport({
+            scale: 1
+        });
+
+        // Garantir qualidade sem criar imagens pesadas
+        const scale = Math.min(
+            2,
+            700 / originalViewport.width,
+            1000 / originalViewport.height
+        );
+
+        const viewport = page.getViewport({
+            scale: scale
+        });
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+
+        const context = canvas.getContext("2d");
+
+        // Fundo branco
+        context.fillStyle = "#ffffff";
+
+        context.fillRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        // Renderizar a primeira página
+        await page.render({
+            canvasContext: context,
+            viewport: viewport
+        }).promise;
+
+        // Converter para imagem JPG
+        const blob = await new Promise(resolve => {
+
+            canvas.toBlob(
+                resolve,
+                "image/jpeg",
+                0.88
+            );
+
+        });
+
+        if (!blob) {
+            throw new Error("Não foi possível gerar a capa.");
+        }
+
+        return new File(
+            [blob],
+            "cover.jpg",
+            {
+                type: "image/jpeg"
+            }
+        );
+
+    } finally {
+
+        await pdf.destroy();
+
+    }
+
+}
 const PROOFS_BUCKET = "unij-proofs";
     const MAX_FILE_SIZE = 30 * 1024 * 1024;
     const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
