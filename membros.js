@@ -1052,12 +1052,11 @@ memberPayments = payments || [];
 
             console.error("Erro ao carregar perfil:", profileError);
 
-            memberName.textContent = "Olá, " + user.email;
-
+            memberName.textContent = user.email;
         } else {
 
             memberName.textContent =
-                "Olá, " + (profile.full_name || user.email);
+    profile.full_name || user.email;
 
         }
 
