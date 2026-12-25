@@ -556,8 +556,46 @@ section.append(submitButton, paymentFeedback);
         return;
     }
 
+    submitButton.disabled = true;
+
+paymentFeedback.textContent =
+    "A enviar o comprovativo...";
+
+try {
+    const extension = {
+        "application/pdf": "pdf",
+        "image/jpeg": "jpg",
+        "image/png": "png"
+    }[file.type];
+
+    const proofPath =
+        `${user.id}/${enrollment.id}/` +
+        `${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } =
+        await supabaseClient.storage
+            .from(PROOFS_BUCKET)
+            .upload(proofPath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+    if (uploadError) throw uploadError;
+
     paymentFeedback.textContent =
-        "Comprovativo válido.";
+        "Comprovativo carregado. A concluir o registo...";
+
+} catch (error) {
+    console.error("Erro no pagamento:", error);
+
+    paymentFeedback.textContent =
+        "Não foi possível carregar o comprovativo: " +
+        error.message;
+
+} finally {
+    submitButton.disabled = false;
+}
 });
     return section;
 }
