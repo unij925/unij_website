@@ -1574,6 +1574,11 @@ async function showMemberProfile(user) {
             if (avatarError) throw avatarError;
 
             avatar.src = avatarURL;
+            const headerAvatar = $("memberHeaderAvatar");
+
+if (headerAvatar) {
+    headerAvatar.src = avatarURL;
+}
 
             alert("Fotografia actualizada com sucesso.");
 
