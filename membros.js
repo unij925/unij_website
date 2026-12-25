@@ -510,6 +510,16 @@ section.append(
     proofInput,
     proofHelp
 );
+        const submitButton = document.createElement("button");
+
+submitButton.type = "button";
+submitButton.className = "member-payment-submit";
+submitButton.textContent = "Enviar comprovativo";
+
+const paymentFeedback = document.createElement("p");
+paymentFeedback.className = "member-payment-feedback";
+
+section.append(submitButton, paymentFeedback);
     return section;
 }
 // ====================================
