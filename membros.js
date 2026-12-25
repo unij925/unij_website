@@ -603,7 +603,19 @@ submitButton.disabled = true;
 methodSelect.disabled = true;
 proofInput.disabled = true;
 
-await loadMemberCourses(user);
+try {
+    await loadMemberCourses(user);
+} catch (refreshError) {
+    console.error(
+        "Pagamento registado, mas a actualização visual falhou:",
+        refreshError
+    );
+
+    paymentFeedback.textContent =
+        "Comprovativo enviado com sucesso. " +
+        "O pagamento aguarda confirmação da administração. " +
+        "Actualize a página para consultar o estado.";
+}
 } catch (error) {
     console.error("Erro no pagamento:", error);
 
