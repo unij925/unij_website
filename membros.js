@@ -1044,7 +1044,7 @@ memberPayments = payments || [];
         const { data: profile, error: profileError } =
             await supabaseClient
                 .from("profiles")
-                .select("full_name, role")
+                .select("full_name, role, avatar_url")
                 .eq("id", user.id)
                 .single();
 
@@ -1058,6 +1058,13 @@ memberPayments = payments || [];
             memberName.textContent =
     profile.full_name || user.email;
 
+      const memberHeaderAvatar = $("memberHeaderAvatar");
+
+if (memberHeaderAvatar) {
+    memberHeaderAvatar.src =
+        profile.avatar_url ||
+        "https://ui-avatars.com/api/?name=UniJ&background=f3eeee&color=b5122b&size=100";
+}
         }
 
         return user;
