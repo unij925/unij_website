@@ -624,7 +624,7 @@ try {
         error.message;
 
 } finally {
-    submitButton.disabled = false;
+    submitButton.disabled = proofInput.disabled;
 }
 });
     return section;
