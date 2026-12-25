@@ -1754,6 +1754,34 @@ async function showMemberNotifications(user) {
     }
 
 }
+    // CONTADOR DE NOTIFICAÇÕES NÃO LIDAS
+async function updateNotificationCount(user) {
+
+    if (!memberNotificationCount) return;
+
+    try {
+
+        const { count, error } = await supabaseClient
+            .from("member_notifications")
+            .select("id", {
+                count: "exact",
+                head: true
+            })
+            .eq("member_id", user.id)
+            .eq("is_read", false);
+
+        if (error) throw error;
+
+        memberNotificationCount.textContent = count;
+        memberNotificationCount.hidden = !count;
+
+    } catch (error) {
+
+        console.error("Erro no contador de notificações:", error);
+
+    }
+
+}
 
     // ======================================
     // JANELA DOS ARTIGOS
