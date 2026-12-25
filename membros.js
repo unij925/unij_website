@@ -1065,11 +1065,12 @@ memberPayments = payments || [];
 
     }
 
+
 async function showMemberProfile(user) {
 
     const { data: profile, error } = await supabaseClient
         .from("profiles")
-        .select("full_name")
+        .select("full_name, phone, avatar_url")
         .eq("id", user.id)
         .single();
 
@@ -1080,66 +1081,520 @@ async function showMemberProfile(user) {
         return;
     }
 
+    // ESTILOS DO PERFIL
+
+    if (!$("memberProfileStyles")) {
+        const style = document.createElement("style");
+        style.id = "memberProfileStyles";
+
+        style.textContent = `
+            .member-profile-section {
+                max-width: 850px;
+                margin: 0 auto 30px;
+                padding: 28px;
+                background: #fff;
+                border: 1px solid #e9e9e9;
+                border-radius: 14px;
+                box-shadow: 0 5px 20px rgba(0,0,0,.04);
+            }
+
+            .member-profile-section h3 {
+                margin: 0 0 22px;
+                color: #171717;
+                font-size: 22px;
+            }
+
+            .member-profile-photo-area {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                margin-bottom: 28px;
+                padding-bottom: 24px;
+                border-bottom: 1px solid #eee;
+            }
+
+            .member-profile-avatar {
+                width: 105px;
+                height: 105px;
+                flex-shrink: 0;
+                border-radius: 50%;
+                object-fit: cover;
+                background: #f3eeee;
+                border: 3px solid #f0dfe2;
+            }
+
+            .member-profile-photo-info p {
+                color: #666;
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .member-profile-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px;
+            }
+
+            .member-profile-field {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                min-width: 0;
+            }
+
+            .member-profile-field label {
+                color: #333;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .member-profile-field input {
+                width: 100%;
+                min-height: 44px;
+                padding: 11px 13px;
+                border: 1px solid #ddd;
+                border-radius: 7px;
+                font: inherit;
+                box-sizing: border-box;
+                outline: none;
+            }
+
+            .member-profile-field input:focus {
+                border-color: #b5122b;
+            }
+
+            .member-profile-button {
+                margin-top: 18px;
+                padding: 11px 18px;
+                border: 0;
+                border-radius: 6px;
+                background: #b5122b;
+                color: #fff;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .member-profile-button:hover {
+                background: #800d20;
+            }
+
+            .member-profile-button:disabled {
+                opacity: .6;
+                cursor: wait;
+            }
+
+            .member-profile-subsection {
+                margin-top: 30px;
+                padding-top: 25px;
+                border-top: 1px solid #eee;
+            }
+
+            .member-profile-subsection h4 {
+                margin: 0 0 16px;
+                font-size: 17px;
+            }
+
+            .member-profile-feedback {
+                margin-top: 14px;
+                font-size: 13px;
+                line-height: 1.6;
+                color: #555;
+            }
+
+            .member-profile-help {
+                color: #777;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            @media (max-width: 600px) {
+                .member-profile-section {
+                    padding: 19px 15px;
+                }
+
+                .member-profile-grid {
+                    grid-template-columns: 1fr;
+                    gap: 15px;
+                }
+
+                .member-profile-photo-area {
+                    align-items: flex-start;
+                    gap: 14px;
+                }
+
+                .member-profile-avatar {
+                    width: 82px;
+                    height: 82px;
+                }
+
+                .member-profile-section h3 {
+                    font-size: 19px;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    // PROTEGER OS VALORES APRESENTADOS NO HTML
+
+    const escapeHTML = value => String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    const avatarPlaceholder =
+        "https://ui-avatars.com/api/?name=UniJ&background=f3eeee&color=b5122b&size=200";
+
     memberPersonalContent.innerHTML = `
         <section class="member-profile-section">
+
             <h3>Meu perfil</h3>
 
-            <form id="memberProfileForm">
-                <label for="memberProfileName">
-                    Nome completo
-                </label>
+            <div class="member-profile-photo-area">
 
-                <input
-                    type="text"
-                    id="memberProfileName"
-                    value="${(profile.full_name || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}"
-                    required
-                    maxlength="150"
+                <img
+                    id="memberProfileAvatar"
+                    class="member-profile-avatar"
+                    src="${escapeHTML(profile.avatar_url || avatarPlaceholder)}"
+                    alt="Fotografia do membro"
                 >
 
-                <button type="submit">
-                    Guardar alterações
+                <div class="member-profile-photo-info">
+
+                    <strong>Fotografia de perfil</strong>
+
+                    <p>
+                        Escolha uma fotografia para personalizar
+                        a sua conta. Formatos JPG, PNG ou WebP.
+                        Máximo de 2 MB.
+                    </p>
+
+                    <input
+                        type="file"
+                        id="memberProfilePhoto"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+
+                    <button
+                        type="button"
+                        class="member-profile-button"
+                        id="memberProfilePhotoButton"
+                    >
+                        Alterar fotografia
+                    </button>
+
+                </div>
+
+            </div>
+
+            <form id="memberProfileForm">
+
+                <div class="member-profile-grid">
+
+                    <div class="member-profile-field">
+
+                        <label for="memberProfileName">
+                            Nome completo
+                        </label>
+
+                        <input
+                            type="text"
+                            id="memberProfileName"
+                            value="${escapeHTML(profile.full_name)}"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="member-profile-field">
+
+                        <label for="memberProfilePhone">
+                            Número de telefone
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="memberProfilePhone"
+                            value="${escapeHTML(profile.phone)}"
+                            placeholder="Ex.: 923 000 000"
+                            maxlength="30"
+                        >
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="member-profile-button"
+                    id="memberProfileSave"
+                >
+                    Guardar dados pessoais
                 </button>
 
-                <p id="memberProfileFeedback"></p>
+                <p
+                    id="memberProfileFeedback"
+                    class="member-profile-feedback"
+                ></p>
+
             </form>
+
+            <div class="member-profile-subsection">
+
+                <h4>Segurança e acesso</h4>
+
+                <form id="memberEmailForm">
+
+                    <div class="member-profile-field">
+
+                        <label for="memberProfileEmail">
+                            Endereço de e-mail
+                        </label>
+
+                        <input
+                            type="email"
+                            id="memberProfileEmail"
+                            value="${escapeHTML(user.email)}"
+                            required
+                        >
+
+                        <small class="member-profile-help">
+                            A alteração do e-mail poderá exigir
+                            confirmação através de uma mensagem
+                            enviada para o novo endereço.
+                        </small>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="member-profile-button"
+                        id="memberEmailSave"
+                    >
+                        Actualizar e-mail
+                    </button>
+
+                    <p
+                        id="memberEmailFeedback"
+                        class="member-profile-feedback"
+                    ></p>
+
+                </form>
+
+            </div>
+
         </section>
     `;
+
+    // GUARDAR NOME E TELEFONE
+
     const profileForm = $("memberProfileForm");
     const profileFeedback = $("memberProfileFeedback");
+    const profileSave = $("memberProfileSave");
 
-    profileForm.addEventListener("submit", async (event) => {
+    profileForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
         const newName = $("memberProfileName").value.trim();
+        const newPhone = $("memberProfilePhone").value.trim();
 
         if (!newName) {
-            profileFeedback.textContent = "Introduza o seu nome.";
+            profileFeedback.textContent =
+                "Introduza o seu nome completo.";
             return;
         }
 
-        profileFeedback.textContent = "A guardar...";
+        profileSave.disabled = true;
+        profileSave.textContent = "A guardar...";
 
         const { error: updateError } = await supabaseClient
             .from("profiles")
-            .update({ full_name: newName })
+            .update({
+                full_name: newName,
+                phone: newPhone || null
+            })
             .eq("id", user.id);
+
+        profileSave.disabled = false;
+        profileSave.textContent = "Guardar dados pessoais";
 
         if (updateError) {
             console.error("Erro ao actualizar perfil:", updateError);
+
             profileFeedback.textContent =
-                "Não foi possível actualizar o nome.";
+                "Não foi possível actualizar os dados.";
             return;
         }
 
         memberName.textContent = "Olá, " + newName;
 
         profileFeedback.textContent =
-            "Nome actualizado com sucesso.";
+            "Dados pessoais actualizados com sucesso.";
 
     });
+
+    // ALTERAR E-MAIL
+
+    const emailForm = $("memberEmailForm");
+    const emailFeedback = $("memberEmailFeedback");
+    const emailSave = $("memberEmailSave");
+
+    emailForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const newEmail = $("memberProfileEmail").value.trim();
+
+        if (!newEmail) {
+            emailFeedback.textContent =
+                "Introduza um endereço de e-mail válido.";
+            return;
+        }
+
+        if (newEmail.toLowerCase() === user.email.toLowerCase()) {
+            emailFeedback.textContent =
+                "Este já é o endereço de e-mail actual.";
+            return;
+        }
+
+        emailSave.disabled = true;
+        emailSave.textContent = "A processar...";
+
+        const { error: emailError } =
+            await supabaseClient.auth.updateUser({
+                email: newEmail
+            });
+
+        emailSave.disabled = false;
+        emailSave.textContent = "Actualizar e-mail";
+
+        if (emailError) {
+            console.error("Erro ao alterar e-mail:", emailError);
+
+            emailFeedback.textContent =
+                "Não foi possível solicitar a alteração: " +
+                emailError.message;
+            return;
+        }
+
+        emailFeedback.textContent =
+            "Pedido enviado. Verifique o novo endereço " +
+            "de e-mail para concluir a confirmação, " +
+            "conforme as definições de autenticação da UniJ.";
+
+    });
+
+    // PRÉ-VISUALIZAR E CARREGAR FOTOGRAFIA
+
+    const photoInput = $("memberProfilePhoto");
+    const photoButton = $("memberProfilePhotoButton");
+    const avatar = $("memberProfileAvatar");
+
+    photoButton.addEventListener("click", () => {
+        photoInput.click();
+    });
+
+    photoInput.addEventListener("change", async () => {
+
+        const file = photoInput.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Seleccione uma imagem JPG, PNG ou WebP.");
+            photoInput.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("A fotografia não pode ultrapassar 2 MB.");
+            photoInput.value = "";
+            return;
+        }
+
+        const previousPhoto = avatar.src;
+        const previewURL = URL.createObjectURL(file);
+
+        avatar.src = previewURL;
+
+        photoButton.disabled = true;
+        photoButton.textContent = "A carregar...";
+
+        try {
+
+            const { error: uploadError } =
+                await supabaseClient.storage
+                    .from("unij-avatars")
+                    .upload(
+                        `${user.id}/avatar`,
+                        file,
+                        {
+                            upsert: true,
+                            contentType: file.type,
+                            cacheControl: "3600"
+                        }
+                    );
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } =
+                supabaseClient.storage
+                    .from("unij-avatars")
+                    .getPublicUrl(`${user.id}/avatar`);
+
+            const avatarURL = publicData.publicUrl +
+                "?v=" + Date.now();
+
+            const { error: avatarError } =
+                await supabaseClient
+                    .from("profiles")
+                    .update({
+                        avatar_url: publicData.publicUrl
+                    })
+                    .eq("id", user.id);
+
+            if (avatarError) throw avatarError;
+
+            avatar.src = avatarURL;
+
+            alert("Fotografia actualizada com sucesso.");
+
+        } catch (error) {
+
+            console.error("Erro ao carregar fotografia:", error);
+
+            avatar.src = previousPhoto;
+
+            alert(
+                "Não foi possível actualizar a fotografia: " +
+                error.message
+            );
+
+        } finally {
+
+            URL.revokeObjectURL(previewURL);
+
+            photoButton.disabled = false;
+            photoButton.textContent = "Alterar fotografia";
+            photoInput.value = "";
+
+        }
+
+    });
+
 }
+
     // ======================================
     // JANELA DOS ARTIGOS
     // ======================================
