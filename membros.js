@@ -1605,6 +1605,105 @@ if (headerAvatar) {
 
     });
 
+}// NOTIFICAÇÕES DO MEMBRO
+async function showMemberNotifications(user) {
+
+    memberPersonalContent.innerHTML = `
+        <div class="member-notifications">
+            <h3>As minhas notificações</h3>
+            <p>A carregar notificações...</p>
+        </div>
+    `;
+
+    const container = memberPersonalContent.querySelector(
+        ".member-notifications"
+    );
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("member_notifications")
+            .select("id, title, message, type, is_read, created_at")
+            .eq("member_id", user.id)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        // Evita alterar o conteúdo se o membro
+        // já tiver aberto outro separador.
+        if (!container.isConnected) return;
+
+        container.innerHTML = `
+            <h3>As minhas notificações</h3>
+        `;
+
+        if (!data || data.length === 0) {
+
+            const empty = document.createElement("p");
+            empty.textContent = "Ainda não tens notificações.";
+            container.appendChild(empty);
+
+            return;
+        }
+
+        data.forEach(notification => {
+
+            const card = document.createElement("article");
+
+            card.className = notification.is_read
+                ? "notification-card"
+                : "notification-card unread";
+
+            const title = document.createElement("h4");
+            title.textContent = notification.title;
+
+            const message = document.createElement("p");
+            message.textContent = notification.message;
+
+            const date = document.createElement("small");
+
+            date.textContent = new Date(
+                notification.created_at
+            ).toLocaleString("pt-PT", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            const status = document.createElement("span");
+
+            status.className = "notification-status";
+
+            status.textContent = notification.is_read
+                ? "Lida"
+                : "Nova";
+
+            card.append(
+                title,
+                message,
+                date,
+                status
+            );
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Erro ao carregar notificações:", error);
+
+        if (container.isConnected) {
+            container.innerHTML = `
+                <h3>As minhas notificações</h3>
+                <p>Não foi possível carregar as notificações.</p>
+            `;
+        }
+
+    }
+
 }
 
     // ======================================
