@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     const $ = id => document.getElementById(id);
+    const memberTabs = document.querySelectorAll("[data-member-tab]");
 
     const memberName = $("memberName");
     const memberPersonalContent = $("memberPersonalContent");
