@@ -758,13 +758,7 @@ function createCourseCard(course, enrollment, user) {
     card.append(paymentSection);
     }
 
-// Mostrar dados apenas quando o pagamento está pendente
-if (
-    enrollment &&
-    enrollment.status === "pending_payment"
-) {
-    card.append(createPaymentSection());
-}
+
 
 return card;
 }
