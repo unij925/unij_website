@@ -1818,6 +1818,20 @@ async function showMemberProfile(user) {
 
 if (!user) return;
 
+        memberTabs.forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        const selectedTab = tab.dataset.memberTab;
+
+        if (selectedTab === "profile") {
+            showMemberProfile(user);
+        }
+
+    });
+
+});
+        
 await Promise.all([
     loadArticles(),
     loadBooks(),
