@@ -864,6 +864,1027 @@ document.addEventListener("DOMContentLoaded", () => {
 
         await loadBooks();
     }
+        // ==========================================
+    // UNIJ — GESTÃO AVANÇADA DE LIVROS
+    // ==========================================
+
+    let editingBook = null;
+    let bookCategories = [];
+
+    // ==========================================
+    // CRIAR BOTÕES AVANÇADOS
+    // ==========================================
+
+    function advancedBookButton(
+        label,
+        callback,
+        className = "admin-button secondary"
+    ) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = className;
+        btn.textContent = label;
+        btn.addEventListener("click", callback);
+        return btn;
+    }
+
+    // ==========================================
+    // OBTER PDF
+    // ==========================================
+
+    async function getBookPDF(book) {
+
+        if (!book.file_path) {
+            throw new Error("PDF não encontrado.");
+        }
+
+        const { data, error } =
+            await supabaseClient.storage
+                .from(BUCKET)
+                .download(book.file_path);
+
+        if (error) throw error;
+
+        if (!data || !data.size) {
+            throw new Error("O PDF está vazio.");
+        }
+
+        return new Blob(
+            [data],
+            { type: "application/pdf" }
+        );
+    }
+
+    function getBookFileName(book) {
+
+        return (
+            (book.title || "Livro")
+                .replace(/[\\/:*?"<>|]/g, "-")
+                .trim() || "Livro"
+        ) + ".pdf";
+    }
+
+    // ==========================================
+    // ABRIR LIVRO
+    // ==========================================
+
+    async function openBookPDF(book) {
+
+        // Abrir imediatamente para evitar
+        // bloqueio de pop-ups no Android.
+
+        const viewer = window.open("", "_blank");
+
+        if (!viewer) {
+            msg(
+                "Permite a abertura de novas janelas.",
+                "error"
+            );
+            return;
+        }
+
+        viewer.document.body.textContent =
+            "A preparar o livro...";
+
+        try {
+
+            const pdf = await getBookPDF(book);
+            const url = URL.createObjectURL(pdf);
+
+            viewer.location.href = url;
+
+            setTimeout(
+                () => URL.revokeObjectURL(url),
+                300000
+            );
+
+        } catch (error) {
+
+            viewer.close();
+
+            msg(
+                "Não foi possível abrir o livro: " +
+                error.message,
+                "error"
+            );
+        }
+    }
+
+    // ==========================================
+    // DESCARREGAR LIVRO
+    // ==========================================
+
+    async function downloadBookPDF(book, btn) {
+
+        const originalText = btn.textContent;
+
+        try {
+
+            btn.disabled = true;
+            btn.textContent = "A descarregar...";
+
+            const pdf = await getBookPDF(book);
+
+            const url = URL.createObjectURL(pdf);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = getBookFileName(book);
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(
+                () => URL.revokeObjectURL(url),
+                60000
+            );
+
+            msg("Descarregamento solicitado.");
+
+        } catch (error) {
+
+            msg(
+                "Erro ao descarregar livro: " +
+                error.message,
+                "error"
+            );
+
+        } finally {
+
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    }
+
+    // ==========================================
+    // CARREGAR CATEGORIAS
+    // ==========================================
+
+    async function loadBookCategories() {
+
+        const { data, error } =
+            await supabaseClient
+                .from("book_categories")
+                .select("*")
+                .order("name");
+
+        if (error) throw error;
+
+        bookCategories = data || [];
+
+        const datalist =
+            $("unijBookCategoryList");
+
+        datalist.replaceChildren();
+
+        bookCategories.forEach(category => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = category.name;
+
+            datalist.appendChild(option);
+        });
+
+        const list = $("unijCategoryManagerList");
+
+        list.replaceChildren();
+
+        if (!bookCategories.length) {
+
+            list.textContent =
+                "Ainda não existem filtros.";
+
+            return;
+        }
+
+        bookCategories.forEach(category => {
+
+            const row = document.createElement("div");
+
+            row.className = "admin-item";
+
+            const name = document.createElement("span");
+
+            name.textContent = category.name;
+
+            const actions = document.createElement("div");
+
+            actions.className = "admin-actions";
+
+            actions.append(
+                advancedBookButton(
+                    "Editar",
+                    () => renameBookCategory(category)
+                ),
+                advancedBookButton(
+                    "Eliminar",
+                    () => deleteBookCategory(category),
+                    "admin-button danger"
+                )
+            );
+
+            row.append(name, actions);
+
+            list.appendChild(row);
+        });
+    }
+
+    // ==========================================
+    // ADICIONAR CATEGORIA
+    // ==========================================
+
+    async function addBookCategory() {
+
+        const input = $("unijNewCategory");
+
+        const name = input.value.trim();
+
+        if (!name) {
+
+            msg(
+                "Escreve o nome da categoria.",
+                "error"
+            );
+
+            return;
+        }
+
+        const { error } =
+            await supabaseClient
+                .from("book_categories")
+                .insert({ name });
+
+        if (error) {
+
+            msg(
+                "Erro ao criar categoria: " +
+                error.message,
+                "error"
+            );
+
+            return;
+        }
+
+        input.value = "";
+
+        await loadBookCategories();
+
+        msg("Categoria criada com sucesso.");
+    }
+
+    // ==========================================
+    // EDITAR CATEGORIA
+    // ==========================================
+
+    async function renameBookCategory(category) {
+
+        const newName = prompt(
+            "Novo nome da categoria:",
+            category.name
+        );
+
+        if (newName === null) return;
+
+        const name = newName.trim();
+
+        if (!name || name === category.name) {
+            return;
+        }
+
+        // Actualizar primeiro os livros associados.
+
+        const { error: booksError } =
+            await supabaseClient
+                .from("books")
+                .update({ category: name })
+                .eq("category", category.name);
+
+        if (booksError) {
+
+            msg(
+                "Erro ao actualizar livros: " +
+                booksError.message,
+                "error"
+            );
+
+            return;
+        }
+
+        const { error } =
+            await supabaseClient
+                .from("book_categories")
+                .update({ name })
+                .eq("id", category.id);
+
+        if (error) {
+
+            msg(
+                "Erro ao actualizar categoria: " +
+                error.message,
+                "error"
+            );
+
+            await loadBooks();
+            return;
+        }
+
+        await Promise.all([
+            loadBookCategories(),
+            loadBooks()
+        ]);
+
+        msg("Categoria actualizada.");
+    }
+
+    // ==========================================
+    // ELIMINAR CATEGORIA
+    // ==========================================
+
+    async function deleteBookCategory(category) {
+
+        if (!confirm(
+            'Eliminar o filtro "' +
+            category.name +
+            '"? Os livros associados ficarão sem categoria.'
+        )) return;
+
+        const { error: booksError } =
+            await supabaseClient
+                .from("books")
+                .update({ category: null })
+                .eq("category", category.name);
+
+        if (booksError) {
+
+            msg(
+                "Erro ao actualizar livros: " +
+                booksError.message,
+                "error"
+            );
+
+            return;
+        }
+
+        const { error } =
+            await supabaseClient
+                .from("book_categories")
+                .delete()
+                .eq("id", category.id);
+
+        if (error) {
+
+            msg(
+                "Erro ao eliminar categoria: " +
+                error.message,
+                "error"
+            );
+
+            await loadBooks();
+            return;
+        }
+
+        await Promise.all([
+            loadBookCategories(),
+            loadBooks()
+        ]);
+
+        msg("Categoria eliminada.");
+    }
+
+    // ==========================================
+    // PREPARAR EDIÇÃO DE LIVRO
+    // ==========================================
+
+    function editBookAdvanced(book) {
+
+        editingBook = book;
+
+        $("bookTitle").value =
+            book.title || "";
+
+        $("bookAuthor").value =
+            book.author || "";
+
+        $("bookDescription").value =
+            book.description || "";
+
+        $("bookCategory").value =
+            book.category || "";
+
+        $("bookFile").value = "";
+
+        $("unijBookPublished").checked =
+            Boolean(book.is_published);
+
+        $("unijBookPublishedWrap").hidden = false;
+
+        saveBookButton.textContent =
+            "Guardar alterações";
+
+        $("unijCancelBookEdit").hidden = false;
+
+        bookForm.scrollIntoView({
+            behavior: "smooth"
+        });
+
+        msg(
+            "A editar: " + book.title,
+            "info"
+        );
+    }
+
+    function resetAdvancedBookForm() {
+
+        editingBook = null;
+
+        bookForm.reset();
+
+        $("unijBookPublished").checked = false;
+
+        $("unijBookPublishedWrap").hidden = true;
+
+        $("unijCancelBookEdit").hidden = true;
+
+        saveBookButton.textContent =
+            "Guardar livro";
+    }
+
+    // ==========================================
+    // SUBSTITUIR COMPORTAMENTO DO FORMULÁRIO
+    // ==========================================
+
+    async function saveBookAdvanced(event) {
+
+        event.preventDefault();
+
+        // Impedir que o antigo submit seja executado.
+        event.stopImmediatePropagation();
+
+        clearMessage();
+
+        const title =
+            $("bookTitle").value.trim();
+
+        const author =
+            $("bookAuthor").value.trim();
+
+        const description =
+            $("bookDescription").value.trim();
+
+        const category =
+            $("bookCategory").value.trim();
+
+        const file =
+            $("bookFile").files[0];
+
+        const oldBook = editingBook;
+
+        if (!title) {
+
+            msg("Indica o título.", "error");
+            return;
+        }
+
+        if (
+            category &&
+            !bookCategories.some(
+                item => item.name === category
+            )
+        ) {
+
+            msg(
+                "Cria primeiro esta categoria na gestão de filtros.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (!oldBook && !file) {
+
+            msg("Selecciona o PDF.", "error");
+            return;
+        }
+
+        if (file) {
+
+            const validation = validatePDF(file);
+
+            if (validation) {
+
+                msg(validation, "error");
+                return;
+            }
+        }
+
+        saveBookButton.disabled = true;
+
+        let newPDF = null;
+        let newCover = null;
+        let databaseSaved = false;
+
+        try {
+
+            let filePath =
+                oldBook?.file_path || null;
+
+            let coverPath =
+                oldBook?.cover_path || null;
+
+            if (file) {
+
+                saveBookButton.textContent =
+                    "A gerar capa...";
+
+                const cover =
+                    await createBookCover(file);
+
+                saveBookButton.textContent =
+                    "A carregar PDF...";
+
+                newPDF =
+                    await uploadPDF(file, "books");
+
+                filePath = newPDF;
+
+                saveBookButton.textContent =
+                    "A carregar capa...";
+
+                newCover = await upload(
+                    cover,
+                    "covers/books",
+                    "image/jpeg"
+                );
+
+                coverPath = newCover;
+            }
+
+            const payload = {
+                title,
+                author: author || null,
+                description: description || null,
+                category: category || null,
+                file_path: filePath,
+                cover_path: coverPath,
+                is_published:
+                    $("unijBookPublished").checked
+            };
+
+            let result;
+
+            if (oldBook) {
+
+                result = await supabaseClient
+                    .from("books")
+                    .update(payload)
+                    .eq("id", oldBook.id);
+
+            } else {
+
+                result = await supabaseClient
+                    .from("books")
+                    .insert({
+                        ...payload,
+                        created_by: currentUser.id
+                    });
+            }
+
+            if (result.error) throw result.error;
+
+            databaseSaved = true;
+
+            // Remover ficheiros antigos apenas
+            // depois de guardar os novos dados.
+
+            if (oldBook && file) {
+
+                for (const path of [
+                    oldBook.file_path,
+                    oldBook.cover_path
+                ].filter(Boolean)) {
+
+                    await removeStoredFile(path)
+                        .catch(console.warn);
+                }
+            }
+
+            resetAdvancedBookForm();
+
+            await loadBooks();
+
+            msg(
+                "Livro guardado com sucesso."
+            );
+
+        } catch (error) {
+
+            if (!databaseSaved) {
+
+                for (const path of [
+                    newPDF,
+                    newCover
+                ].filter(Boolean)) {
+
+                    await removeStoredFile(path)
+                        .catch(console.error);
+                }
+            }
+
+            msg(
+                "Erro ao guardar livro: " +
+                error.message,
+                "error"
+            );
+
+        } finally {
+
+            saveBookButton.disabled = false;
+
+            saveBookButton.textContent =
+                editingBook
+                    ? "Guardar alterações"
+                    : "Guardar livro";
+        }
+    }
+
+    // Captura o evento antes do antigo formulário.
+
+    bookForm.addEventListener(
+        "submit",
+        saveBookAdvanced,
+        true
+    );
+
+    // ==========================================
+    // ACRESCENTAR ACÇÕES A CADA LIVRO
+    // ==========================================
+
+    function enhanceBookList() {
+
+        const items = bookList.querySelectorAll(
+            ".admin-item"
+        );
+
+        items.forEach(item => {
+
+            if (item.dataset.enhanced === "true") {
+                return;
+            }
+
+            const titleElement =
+                item.querySelector("h3");
+
+            const actions =
+                item.querySelector(".admin-actions");
+
+            if (!titleElement || !actions) return;
+
+            const title = titleElement.textContent;
+
+            const book = advancedBooks.find(
+                item => item.title === title
+            );
+
+            if (!book) return;
+
+            item.dataset.enhanced = "true";
+
+            const openButton =
+                advancedBookButton(
+                    "Abrir PDF",
+                    () => openBookPDF(book)
+                );
+
+            const downloadButton =
+                advancedBookButton(
+                    "Descarregar PDF",
+                    () => downloadBookPDF(
+                        book,
+                        downloadButton
+                    )
+                );
+
+            const editButton =
+                advancedBookButton(
+                    "Editar",
+                    () => editBookAdvanced(book)
+                );
+
+            actions.prepend(
+                openButton,
+                downloadButton,
+                editButton
+            );
+        });
+    }
+
+    let advancedBooks = [];
+
+    // Observar a actualização da lista original.
+
+    const bookObserver = new MutationObserver(
+        enhanceBookList
+    );
+
+    bookObserver.observe(bookList, {
+        childList: true,
+        subtree: true
+    });
+
+    // ==========================================
+    // OBTER LIVROS PARA AS NOVAS ACÇÕES
+    // ==========================================
+
+    async function refreshAdvancedBooks() {
+
+        const { data, error } =
+            await supabaseClient
+                .from("books")
+                .select("*")
+                .order("created_at", {
+                    ascending: false
+                });
+
+        if (error) throw error;
+
+        advancedBooks = data || [];
+
+        enhanceBookList();
+    }
+
+    // ==========================================
+    // ELIMINAR TODOS OS LIVROS ANTIGOS
+    // ==========================================
+
+    async function deleteAllOldBooks() {
+
+        const confirmation = prompt(
+            "ATENÇÃO!\n\n" +
+            "Esta operação pretende eliminar " +
+            "todos os livros registados, " +
+            "incluindo PDFs e capas.\n\n" +
+            "Escreve APAGAR para confirmar."
+        );
+
+        if (confirmation !== "APAGAR") return;
+
+        const { data: books, error } =
+            await supabaseClient
+                .from("books")
+                .select("*");
+
+        if (error) {
+
+            msg(
+                "Erro ao consultar livros: " +
+                error.message,
+                "error"
+            );
+
+            return;
+        }
+
+        if (!books?.length) {
+
+            msg("Não existem livros para eliminar.");
+            return;
+        }
+
+        if (!confirm(
+            "Última confirmação: eliminar " +
+            books.length +
+            " livro(s)? Esta operação não pode ser desfeita."
+        )) return;
+
+        let deleted = 0;
+        let failed = 0;
+
+        for (const book of books) {
+
+            const result = await supabaseClient
+                .from("books")
+                .delete()
+                .eq("id", book.id)
+                .select("id");
+
+            if (
+                result.error ||
+                !result.data?.length
+            ) {
+
+                failed++;
+                continue;
+            }
+
+            deleted++;
+
+            for (const path of [
+                book.file_path,
+                book.cover_path
+            ].filter(Boolean)) {
+
+                try {
+
+                    await removeStoredFile(path);
+
+                } catch (error) {
+
+                    console.error(
+                        "Ficheiro não removido:",
+                        path,
+                        error
+                    );
+
+                    failed++;
+                }
+            }
+        }
+
+        await Promise.all([
+            loadBooks(),
+            refreshAdvancedBooks()
+        ]);
+
+        msg(
+            "Registos eliminados: " + deleted +
+            ". Falhas de eliminação: " + failed + ".",
+            failed ? "error" : "success"
+        );
+    }
+
+    // ==========================================
+    // CRIAR INTERFACE AUTOMATICAMENTE
+    // ==========================================
+
+    function createAdvancedBookInterface() {
+
+        // Lista de sugestões para categorias.
+
+        const datalist =
+            document.createElement("datalist");
+
+        datalist.id = "unijBookCategoryList";
+
+        $("bookCategory").setAttribute(
+            "list",
+            datalist.id
+        );
+
+        bookForm.appendChild(datalist);
+
+        // Opção de publicação.
+
+        const publishedWrap =
+            document.createElement("label");
+
+        publishedWrap.id =
+            "unijBookPublishedWrap";
+
+        publishedWrap.style.cssText =
+            "display:flex;align-items:center;" +
+            "gap:8px;margin:12px 0;";
+
+        const published =
+            document.createElement("input");
+
+        published.type = "checkbox";
+        published.id = "unijBookPublished";
+
+        publishedWrap.append(
+            published,
+            document.createTextNode(
+                " Publicar livro"
+            )
+        );
+
+        bookForm.appendChild(publishedWrap);
+
+        // Cancelar edição.
+
+        const cancel =
+            advancedBookButton(
+                "Cancelar edição",
+                resetAdvancedBookForm
+            );
+
+        cancel.id = "unijCancelBookEdit";
+
+        bookForm.appendChild(cancel);
+
+        // Gestão de filtros.
+
+        const manager =
+            document.createElement("section");
+
+        manager.className = "admin-item";
+
+        manager.style.cssText =
+            "display:block;margin:20px 0;";
+
+        const heading =
+            document.createElement("h3");
+
+        heading.textContent =
+            "Gestão de filtros da biblioteca";
+
+        const input =
+            document.createElement("input");
+
+        input.id = "unijNewCategory";
+
+        input.type = "text";
+
+        input.placeholder =
+            "Ex.: Direito Penal";
+
+        const add =
+            advancedBookButton(
+                "Adicionar filtro",
+                addBookCategory,
+                "admin-button"
+            );
+
+        const list =
+            document.createElement("div");
+
+        list.id = "unijCategoryManagerList";
+
+        list.style.marginTop = "15px";
+
+        manager.append(
+            heading,
+            input,
+            add,
+            list
+        );
+
+        bookForm.after(manager);
+
+        // Limpeza excepcional dos livros antigos.
+
+        const cleanup =
+            advancedBookButton(
+                "Eliminar todos os livros antigos",
+                deleteAllOldBooks,
+                "admin-button danger"
+            );
+
+        cleanup.style.margin =
+            "15px 0";
+
+        bookList.before(cleanup);
+
+        resetAdvancedBookForm();
+    }
+
+    // ==========================================
+    // INICIALIZAR GESTÃO AVANÇADA
+    // ==========================================
+
+    createAdvancedBookInterface();
+
+    // Executar depois da verificação inicial
+    // do administrador.
+
+    async function initializeAdvancedBooks() {
+
+        try {
+
+            const { data } =
+                await supabaseClient.auth.getUser();
+
+            if (!data?.user) return;
+
+            await Promise.all([
+                loadBookCategories(),
+                refreshAdvancedBooks()
+            ]);
+
+        } catch (error) {
+
+            console.error(
+                "Gestão avançada de livros:",
+                error
+            );
+        }
+    }
+
+    initializeAdvancedBooks();
+
+    // Actualizar referência após cada alteração.
+
+    const originalAdvancedLoad = loadBooks;
+
+    loadBooks = async function () {
+
+        await originalAdvancedLoad();
+
+        await refreshAdvancedBooks();
+    };
 
     // =====================================================
     // ARTIGOS
