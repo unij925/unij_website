@@ -1551,8 +1551,9 @@ async function showMemberProfile(user) {
             const { data: publicData } =
                 supabaseClient.storage
                     .from("unij-avatars")
-                    .getPublicUrl(`${user.id}/avatar`);
-
+.getPublicUrl(
+    `${user.id}/avatar.${file.name.split(".").pop().toLowerCase()}`
+);
             const avatarURL = publicData.publicUrl +
                 "?v=" + Date.now();
 
