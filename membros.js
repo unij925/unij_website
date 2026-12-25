@@ -347,7 +347,26 @@ async function loadPaymentMethods() {
         "para efectuar o pagamento.";
 
     section.append(heading, intro);
+const enrollmentPayments =
+    getEnrollmentPayments(enrollment.id);
 
+const pendingPayment = enrollmentPayments.find(
+    payment => payment.status === "pending"
+);
+
+if (pendingPayment) {
+    const pendingMessage = document.createElement("p");
+
+    pendingMessage.className = "member-payment-note";
+
+    pendingMessage.textContent =
+        "O seu comprovativo já foi enviado e " +
+        "encontra-se em análise pela administração.";
+
+    section.append(pendingMessage);
+
+    return section;
+}
     if (!paymentMethods.length) {
         const empty = document.createElement("p");
 
