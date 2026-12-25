@@ -1064,7 +1064,48 @@ memberPayments = payments || [];
 
     }
 
+async function showMemberProfile(user) {
 
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .single();
+
+    if (error) {
+        console.error("Erro ao carregar perfil:", error);
+        memberPersonalContent.textContent =
+            "Não foi possível carregar o perfil.";
+        return;
+    }
+
+    memberPersonalContent.innerHTML = `
+        <section class="member-profile-section">
+            <h3>Meu perfil</h3>
+
+            <form id="memberProfileForm">
+                <label for="memberProfileName">
+                    Nome completo
+                </label>
+
+                <input
+                    type="text"
+                    id="memberProfileName"
+                    value="${(profile.full_name || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}"
+                    required
+                    maxlength="150"
+                >
+
+                <button type="submit">
+                    Guardar alterações
+                </button>
+
+                <p id="memberProfileFeedback"></p>
+            </form>
+        </section>
+    `;
+
+}
     // ======================================
     // JANELA DOS ARTIGOS
     // ======================================
