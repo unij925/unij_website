@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const memberName = $("memberName");
     const memberPersonalContent = $("memberPersonalContent");
+    const memberNotificationCount = $("memberNotificationCount");
     const logoutButton = $("logoutButton");
 
     const articleSearch = $("memberArticleSearch");
