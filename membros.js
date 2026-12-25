@@ -378,7 +378,29 @@ if (pendingPayment) {
 
         return section;
     }
+const methodLabel = document.createElement("label");
+methodLabel.textContent = "Método utilizado no pagamento";
 
+const methodSelect = document.createElement("select");
+methodSelect.className = "member-payment-select";
+methodSelect.required = true;
+
+const defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.textContent = "Seleccione o método de pagamento";
+
+methodSelect.append(defaultOption);
+
+paymentMethods.forEach(payment => {
+    const option = document.createElement("option");
+
+    option.value = payment.id;
+    option.textContent = payment.provider || payment.method;
+
+    methodSelect.append(option);
+});
+
+section.append(methodLabel, methodSelect);
     paymentMethods.forEach(payment => {
         const details = document.createElement("details");
         details.className = "member-payment-method";
