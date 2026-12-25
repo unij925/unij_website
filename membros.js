@@ -489,7 +489,27 @@ section.append(methodLabel, methodSelect);
         "do pagamento pela administração.";
 
     section.append(note);
+const proofLabel = document.createElement("label");
+proofLabel.textContent = "Comprovativo de pagamento";
 
+const proofInput = document.createElement("input");
+
+proofInput.type = "file";
+proofInput.className = "member-payment-proof";
+proofInput.accept = ".pdf,.jpg,.jpeg,.png";
+proofInput.required = true;
+
+const proofHelp = document.createElement("small");
+
+proofHelp.textContent =
+    "Formatos aceites: PDF, JPG ou PNG. " +
+    "Tamanho máximo: 5 MB.";
+
+section.append(
+    proofLabel,
+    proofInput,
+    proofHelp
+);
     return section;
 }
 // ====================================
