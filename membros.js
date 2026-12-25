@@ -490,6 +490,11 @@ function clearRequestedCourse() {
     );
 }
 
+    function getEnrollmentPayments(enrollmentId) {
+    return memberPayments.filter(
+        payment => payment.enrollment_id === enrollmentId
+    );
+    }
 
 function createCourseCard(course, enrollment, user) {
     const card = document.createElement("article");
