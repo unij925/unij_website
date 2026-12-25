@@ -585,6 +585,21 @@ try {
 
     paymentFeedback.textContent =
         "Comprovativo carregado. A concluir o registo...";
+    const { error: paymentError } =
+    await supabaseClient.rpc("submit_unij_payment", {
+        p_enrollment_id: enrollment.id,
+        p_payment_setting_id: paymentSettingId,
+        p_proof_path: proofPath
+    });
+
+if (paymentError) throw paymentError;
+
+paymentFeedback.textContent =
+    "Comprovativo enviado com sucesso. " +
+    "O pagamento aguarda confirmação da administração.";
+
+proofInput.value = "";
+submitButton.disabled = true;
 
 } catch (error) {
     console.error("Erro no pagamento:", error);
