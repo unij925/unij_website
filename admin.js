@@ -1099,43 +1099,84 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function addBookCategory() {
 
-        const input = $("unijNewCategory");
+    const input = $("unijNewCategory");
+    const name = input.value.trim();
 
-        const name = input.value.trim();
+    if (!name) {
+        msg("Escreve o nome da categoria.", "error");
+        return;
+    }
 
-        if (!name) {
+    try {
 
-            msg(
-                "Escreve o nome da categoria.",
-                "error"
+        // Confirmar a sessão autenticada.
+        const {
+            data: { user },
+            error: authError
+        } = await supabaseClient.auth.getUser();
+
+        if (authError || !user) {
+            throw new Error(
+                "Sessão expirada. Entra novamente na UniJ."
             );
-
-            return;
         }
 
-        const { error } =
+        // Confirmar o perfil administrativo.
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("id, role")
+                .eq("id", user.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        if (!profile || profile.role !== "admin") {
+            throw new Error(
+                "A tua conta não tem autorização administrativa."
+            );
+        }
+
+        // Confirmar a autorização através da função SQL.
+        const { data: isAdmin, error: adminError } =
+            await supabaseClient.rpc("is_unij_admin");
+
+        if (adminError) throw adminError;
+
+        if (!isAdmin) {
+            throw new Error(
+                "A função de segurança não reconheceu o administrador."
+            );
+        }
+
+        // Criar categoria.
+        const { error: insertError } =
             await supabaseClient
                 .from("book_categories")
                 .insert({ name });
 
-        if (error) {
-
-            msg(
-                "Erro ao criar categoria: " +
-                error.message,
-                "error"
-            );
-
-            return;
-        }
+        if (insertError) throw insertError;
 
         input.value = "";
 
         await loadBookCategories();
 
         msg("Categoria criada com sucesso.");
-    }
 
+    } catch (error) {
+
+        console.error(
+            "Erro detalhado ao criar categoria:",
+            error
+        );
+
+        msg(
+            "Erro ao criar categoria: " +
+            error.message,
+            "error"
+        );
+    }
+}
     // ==========================================
     // EDITAR CATEGORIA
     // ==========================================
