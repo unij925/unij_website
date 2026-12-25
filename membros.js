@@ -2460,6 +2460,7 @@ async function updateNotificationCount(user) {
         const user = await verifyMember();
 
 if (!user) return;
+        await updateNotificationCount(user);
 
         memberTabs.forEach(tab => {
 
