@@ -600,7 +600,10 @@ paymentFeedback.textContent =
 
 proofInput.value = "";
 submitButton.disabled = true;
+methodSelect.disabled = true;
+proofInput.disabled = true;
 
+await loadMemberCourses(user);
 } catch (error) {
     console.error("Erro no pagamento:", error);
 
