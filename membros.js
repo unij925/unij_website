@@ -520,6 +520,45 @@ const paymentFeedback = document.createElement("p");
 paymentFeedback.className = "member-payment-feedback";
 
 section.append(submitButton, paymentFeedback);
+        submitButton.addEventListener("click", async () => {
+    const file = proofInput.files[0];
+    const paymentSettingId = methodSelect.value;
+
+    paymentFeedback.textContent = "";
+
+    if (!paymentSettingId) {
+        paymentFeedback.textContent =
+            "Seleccione o método de pagamento.";
+        return;
+    }
+
+    if (!file) {
+        paymentFeedback.textContent =
+            "Seleccione o comprovativo de pagamento.";
+        return;
+    }
+
+    const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        paymentFeedback.textContent =
+            "Seleccione um ficheiro PDF, JPG ou PNG.";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        paymentFeedback.textContent =
+            "O comprovativo não pode ultrapassar 5 MB.";
+        return;
+    }
+
+    paymentFeedback.textContent =
+        "Comprovativo válido.";
+});
     return section;
 }
 // ====================================
