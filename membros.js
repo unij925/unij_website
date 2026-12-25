@@ -2295,6 +2295,10 @@ if (!user) return;
             showMemberProfile(user);
         }
 
+        if (selectedTab === "notifications") {
+            showMemberNotifications(user);
+        }
+
     });
 
 });
