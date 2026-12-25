@@ -1104,7 +1104,40 @@ async function showMemberProfile(user) {
             </form>
         </section>
     `;
+    const profileForm = $("memberProfileForm");
+    const profileFeedback = $("memberProfileFeedback");
 
+    profileForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const newName = $("memberProfileName").value.trim();
+
+        if (!newName) {
+            profileFeedback.textContent = "Introduza o seu nome.";
+            return;
+        }
+
+        profileFeedback.textContent = "A guardar...";
+
+        const { error: updateError } = await supabaseClient
+            .from("profiles")
+            .update({ full_name: newName })
+            .eq("id", user.id);
+
+        if (updateError) {
+            console.error("Erro ao actualizar perfil:", updateError);
+            profileFeedback.textContent =
+                "Não foi possível actualizar o nome.";
+            return;
+        }
+
+        memberName.textContent = "Olá, " + newName;
+
+        profileFeedback.textContent =
+            "Nome actualizado com sucesso.";
+
+    });
 }
     // ======================================
     // JANELA DOS ARTIGOS
