@@ -341,43 +341,62 @@ function initUniJ() {
     // ====================================
 
     async function loadPublicArticles() {
-        if (!client || !articleGrid) return;
 
-        try {
-            const { data, error } = await client
-                .from("contents")
-                .select("*")
-                .eq("is_published", true)
-                .order("created_at", { ascending: false })
-                .limit(MAX_HOME_ITEMS);
+    if (!articleGrid) return;
 
-            if (error) throw error;
+    try {
 
-            if (!data || !data.length) return;
-
-            const staticCards = getStaticCards(articleGrid);
-
-            staticCards.forEach(card => card.remove());
-
-            for (const article of data) {
-                const card = createArticleCard({
-                    title: article.title || article.name || "Artigo UniJ",
-                    description: article.description || article.excerpt || "",
-                    content: article.content || article.body || "",
-                    category: article.category || "Geral",
-                    url: article.slug ? `./art/artigo.html?slug=${encodeURIComponent(article.slug)}` : ""
-                });
-
-                articleGrid.appendChild(card);
-            }
-
-            filterArticles();
-
-        } catch (error) {
-            console.error("Erro ao carregar artigos:", error);
+        if (!client) {
+            throw new Error("Ligação ao Supabase indisponível.");
         }
-    }
 
+        const { data, error } = await client
+            .from("contents")
+            .select("*")
+            .eq("is_published", true)
+            .order("created_at", { ascending: false })
+            .limit(MAX_HOME_ITEMS);
+
+        if (error) throw error;
+
+        const articles = data || [];
+
+        articleGrid.replaceChildren();
+
+        createArticleFilters(articles);
+
+        for (const article of articles) {
+
+            const card = createArticleCard({
+                title: article.title || article.name || "Artigo UniJ",
+                description: article.description || article.excerpt || "",
+                content: article.content || article.body || "",
+                category: article.category || "Geral",
+                url: article.slug
+                    ? `./art/artigo.html?slug=${encodeURIComponent(article.slug)}`
+                    : ""
+            });
+
+            articleGrid.appendChild(card);
+        }
+
+        filterArticles();
+
+    } catch (error) {
+
+        console.error("Erro ao carregar artigos:", error);
+
+        articleGrid.replaceChildren();
+
+        const message = createElement(
+            "p",
+            "empty-message",
+            "Não foi possível carregar os artigos publicados."
+        );
+
+        articleGrid.appendChild(message);
+    }
+}
     // ====================================
     // BIBLIOTECA: PESQUISA E FILTROS
     // ====================================
