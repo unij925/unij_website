@@ -322,18 +322,16 @@
 
         <div class="article-tools">
           <label class="search-box"><span>⌕</span><input id="articleSearch" type="search" placeholder="Pesquisar artigos..." aria-label="Pesquisar artigos"></label>
-          <div class="filter-list" role="group" aria-label="Filtrar artigos">
-            <button class="filter-chip selected" data-filter="todos">Todos</button>
-            <button class="filter-chip" data-filter="constitucional">Constitucional</button>
-            <button class="filter-chip" data-filter="penal">Penal</button>
-            <button class="filter-chip" data-filter="civil">Civil</button>
-            <button class="filter-chip" data-filter="academia">Académico</button>
-            <button class="filter-chip" data-filter="comercial">Comercial</button>
-            <button class="filter-chip" data-filter="economia">Económico</button>
-            <button class="filter-chip" data-filter="finanças">Finanças</button>
-            <button class="filter-chip" data-filter="administraçao">Administrativo</button>
-            <button class="filter-chip" data-filter="trabalho">Trabalho</button>
-          </div>
+          <div class="filter-list" id="articleFilters">
+    <button
+        type="button"
+        class="filter-chip selected"
+        data-filter="todos"
+        aria-pressed="true"
+    >
+        Todos
+    </button>
+</div>
         </div>
 
         <div class="article-grid" id="articleGrid">
