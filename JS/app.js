@@ -215,21 +215,66 @@ function initUniJ() {
         }
     }
 
-    articleFilters.forEach(button => {
-        button.addEventListener("click", () => {
-            selectedArticleCategory = button.dataset.filter || "todos";
+    function createArticleFilters(articles) {
 
-            articleFilters.forEach(item => {
-                item.classList.toggle("selected", item === button);
+    if (!articleFilters) return;
+
+    articleFilters.replaceChildren();
+
+    const categories = new Map();
+
+    categories.set("todos", "Todos");
+
+    articles.forEach(article => {
+
+        const category = (article.category || "").trim();
+
+        if (!category) return;
+
+        const key = normalizeCategory(category);
+
+        if (key && !categories.has(key)) {
+            categories.set(key, category);
+        }
+    });
+
+    categories.forEach((label, key) => {
+
+        const button = createElement(
+            "button",
+            "filter-chip",
+            label
+        );
+
+        button.type = "button";
+        button.dataset.filter = key;
+
+        const active = key === "todos";
+
+        button.classList.toggle("selected", active);
+        button.setAttribute("aria-pressed", String(active));
+
+        button.addEventListener("click", () => {
+
+            selectedArticleCategory = key;
+
+            $$(".filter-chip", articleFilters).forEach(item => {
+
+                const selected = item === button;
+
+                item.classList.toggle("selected", selected);
+                item.setAttribute(
+                    "aria-pressed",
+                    String(selected)
+                );
             });
 
             filterArticles();
         });
-    });
 
-    if (articleSearch) {
-        articleSearch.addEventListener("input", filterArticles);
-    }
+        articleFilters.appendChild(button);
+    });
+}
 
     // ====================================
     // ARTIGOS: CRIAÇÃO DE CARTÕES DINÂMICOS
