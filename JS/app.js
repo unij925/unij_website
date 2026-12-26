@@ -180,7 +180,7 @@ function initUniJ() {
 
     const articleGrid = $("#articleGrid");
     const articleSearch = $("#articleSearch");
-    const articleFilters = $$(".filter-chip");
+    const articleFilters = $("#articleFilters");
     const noResults = $("#noResults");
 
     let selectedArticleCategory = "todos";
