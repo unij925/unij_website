@@ -1626,40 +1626,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    let advancedBooks = [];
-
-    // Observar a actualização da lista original.
-
-    const bookObserver = new MutationObserver(
-        enhanceBookList
-    );
-
-    bookObserver.observe(bookList, {
-        childList: true,
-        subtree: true
-    });
-
-    // ==========================================
-    // OBTER LIVROS PARA AS NOVAS ACÇÕES
-    // ==========================================
-
-    async function refreshAdvancedBooks() {
-
-        const { data, error } =
-            await supabaseClient
-                .from("books")
-                .select("*")
-                .order("created_at", {
-                    ascending: false
-                });
-
-        if (error) throw error;
-
-        advancedBooks = data || [];
-
-        enhanceBookList();
-    }
-
+    
     // ==========================================
     // ELIMINAR TODOS OS LIVROS ANTIGOS
     // ==========================================
