@@ -1770,22 +1770,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         bookForm.after(manager);
 
-        // Limpeza excepcional dos livros antigos.
-
-        const cleanup =
-            advancedBookButton(
-                "Eliminar todos os livros antigos",
-                deleteAllOldBooks,
-                "admin-button danger"
-            );
-
-        cleanup.style.margin =
-            "15px 0";
-
-        bookList.before(cleanup);
-
-        resetAdvancedBookForm();
-    }
+    
 
     // ==========================================
     // INICIALIZAR GESTÃO AVANÇADA
