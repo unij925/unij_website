@@ -1211,8 +1211,18 @@ async function addBookCategory() {
                 .from("book_categories")
                 .insert({ name });
 
-        if (insertError) throw insertError;
+        if (insertError) {
 
+    if (insertError.code === "23505") {
+        msg(
+            "Esta categoria já existe. Selecciona a categoria existente.",
+            "error"
+        );
+        return;
+    }
+
+    throw insertError;
+}
         input.value = "";
 
         await loadBookCategories();
