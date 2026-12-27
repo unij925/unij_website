@@ -1130,10 +1130,11 @@ async function deleteBook(book) {
     // ADICIONAR CATEGORIA
     // ==========================================
 
-    async function addBookCategory() {
+    
+async function addBookCategory() {
 
     const input = $("unijNewCategory");
-    const name = input.value.trim();
+    const name = input.value.trim().replace(/\s+/g, " ");
 
     if (!name) {
         msg("Escreve o nome da categoria.", "error");
@@ -1170,7 +1171,7 @@ async function deleteBook(book) {
             );
         }
 
-        // Confirmar a autorização através da função SQL.
+        // Confirmar autorização através da função SQL.
         const { data: isAdmin, error: adminError } =
             await supabaseClient.rpc("is_unij_admin");
 
@@ -1180,6 +1181,28 @@ async function deleteBook(book) {
             throw new Error(
                 "A função de segurança não reconheceu o administrador."
             );
+        }
+
+        // Procurar categoria com o mesmo nome,
+        // ignorando maiúsculas e minúsculas.
+        const { data: categories, error: searchError } =
+            await supabaseClient
+                .from("book_categories")
+                .select("id, name");
+
+        if (searchError) throw searchError;
+
+        const exists = (categories || []).some(category =>
+            category.name.trim().replace(/\s+/g, " ").toLowerCase()
+            === name.toLowerCase()
+        );
+
+        if (exists) {
+            msg(
+                "Esta categoria já existe. Selecciona a categoria existente.",
+                "error"
+            );
+            return;
         }
 
         // Criar categoria.
@@ -1210,6 +1233,7 @@ async function deleteBook(book) {
         );
     }
 }
+
     // ==========================================
     // EDITAR CATEGORIA
     // ==========================================
