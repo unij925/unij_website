@@ -1618,11 +1618,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     
     // ==========================================
-    // ELIMINAR TODOS OS LIVROS ANTIGOS
-    // ==========================================
-
-    
-    // ==========================================
     // CRIAR INTERFACE AUTOMATICAMENTE
     // ==========================================
 
@@ -1762,17 +1757,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     initializeAdvancedBooks();
-
-    // Actualizar referência após cada alteração.
-
-    const originalAdvancedLoad = loadBooks;
-
-    loadBooks = async function () {
-
-        await originalAdvancedLoad();
-
-        await refreshAdvancedBooks();
-    };
 
     // =====================================================
     // ARTIGOS
