@@ -615,8 +615,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 )
             );
 
-            item.append(info, actions);
+                        item.append(info, actions);
             bookList.appendChild(item);
+
+            // Associar as acções ao livro correcto.
+            enhanceBookList(item, book);
         }
     }
 
