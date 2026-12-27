@@ -1742,6 +1742,42 @@ async function renameBookCategory(category) {
 
         bookForm.appendChild(datalist);
 
+        // Campo de filtro dos livros.
+
+const filterLabel =
+    document.createElement("label");
+
+filterLabel.textContent = "Filtro";
+
+filterLabel.setAttribute(
+    "for",
+    "unijBookFilter"
+);
+
+const filterInput =
+    document.createElement("input");
+
+filterInput.type = "text";
+filterInput.id = "unijBookFilter";
+filterInput.placeholder =
+    "Selecciona ou cria um filtro";
+
+const filterDatalist =
+    document.createElement("datalist");
+
+filterDatalist.id = "unijBookFilterList";
+
+filterInput.setAttribute(
+    "list",
+    filterDatalist.id
+);
+
+bookForm.append(
+    filterLabel,
+    filterInput,
+    filterDatalist
+);
+
         // Opção de publicação.
 
         const publishedWrap =
