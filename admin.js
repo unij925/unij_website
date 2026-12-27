@@ -1567,63 +1567,53 @@ document.addEventListener("DOMContentLoaded", () => {
     // ACRESCENTAR ACÇÕES A CADA LIVRO
     // ==========================================
 
-    function enhanceBookList() {
+        function enhanceBookList(item, book) {
 
-        const items = bookList.querySelectorAll(
-            ".admin-item"
+        if (!item || !book || !book.id) {
+            return;
+        }
+
+        if (item.dataset.enhanced === "true") {
+            return;
+        }
+
+        const actions =
+            item.querySelector(".admin-actions");
+
+        if (!actions) {
+            return;
+        }
+
+        // Identificação única pelo ID do Supabase.
+        item.dataset.bookId = book.id;
+        item.dataset.enhanced = "true";
+
+        const openButton =
+            advancedBookButton(
+                "Abrir PDF",
+                () => openBookPDF(book)
+            );
+
+        const downloadButton =
+            advancedBookButton(
+                "Descarregar PDF",
+                () => downloadBookPDF(
+                    book,
+                    downloadButton
+                )
+            );
+
+        const editButton =
+            advancedBookButton(
+                "Editar",
+                () => editBookAdvanced(book)
+            );
+
+        actions.prepend(
+            openButton,
+            downloadButton,
+            editButton
         );
-
-        items.forEach(item => {
-
-            if (item.dataset.enhanced === "true") {
-                return;
-            }
-
-            const titleElement =
-                item.querySelector("h3");
-
-            const actions =
-                item.querySelector(".admin-actions");
-
-            if (!titleElement || !actions) return;
-
-            const title = titleElement.textContent;
-
-            const book = advancedBooks.find(
-                item => item.title === title
-            );
-
-            if (!book) return;
-
-            item.dataset.enhanced = "true";
-
-            const openButton =
-                advancedBookButton(
-                    "Abrir PDF",
-                    () => openBookPDF(book)
-                );
-
-            const downloadButton =
-                advancedBookButton(
-                    "Descarregar PDF",
-                    () => downloadBookPDF(
-                        book,
-                        downloadButton
-                    )
-                );
-
-            const editButton =
-                advancedBookButton(
-                    "Editar",
-                    () => editBookAdvanced(book)
-                );
-
-            actions.prepend(
-                openButton,
-                downloadButton,
-                editButton
-            );
-        });
     }
 
     
