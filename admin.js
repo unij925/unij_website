@@ -815,58 +815,88 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
     // ELIMINAR LIVRO E CAPA
     // ==========================================
+async function deleteBook(book) {
 
-    async function deleteBook(book) {
-
-        if (!confirm(
-            'Tens a certeza de que pretendes eliminar "' +
-            book.title + '"?'
-        )) return;
-
-        const { error } = await supabaseClient
-            .from("books")
-            .delete()
-            .eq("id", book.id);
-
-        if (error) {
-            msg(
-                "Erro ao eliminar livro: " +
-                error.message,
-                "error"
-            );
-            return;
-        }
-
-        const filesToRemove = [
-            book.file_path,
-            book.cover_path
-        ].filter(Boolean);
-
-        let storageError = null;
-
-        for (const path of filesToRemove) {
-            try {
-                await removeStoredFile(path);
-            } catch (error) {
-                storageError = error;
-                console.error(error);
-            }
-        }
-
-        if (storageError) {
-            msg(
-                "O livro foi eliminado, mas não foi possível remover todos os ficheiros do armazenamento: " +
-                storageError.message,
-                "error"
-            );
-        } else {
-            msg(
-                "Livro, PDF e capa eliminados com sucesso."
-            );
-        }
-
-        await loadBooks();
+    if (!book?.id) {
+        msg(
+            "Erro: ID do livro não encontrado.",
+            "error"
+        );
+        return;
     }
+
+    if (!confirm(
+        'Tens a certeza de que pretendes eliminar "' +
+        book.title + '"?\n\n' +
+        'Esta acção eliminará apenas este livro, ' +
+        'o respectivo PDF e a capa.'
+    )) return;
+
+    const { data, error } = await supabaseClient
+        .from("books")
+        .delete()
+        .eq("id", book.id)
+        .select("id");
+
+    if (error) {
+        msg(
+            "Erro ao eliminar livro: " +
+            error.message,
+            "error"
+        );
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        msg(
+            "O livro não foi eliminado. " +
+            "Verifica as permissões ou actualiza a página.",
+            "error"
+        );
+        return;
+    }
+
+    const filesToRemove = [
+        ...new Set(
+            [book.file_path, book.cover_path]
+                .filter(Boolean)
+        )
+    ];
+
+    const failedFiles = [];
+
+    for (const path of filesToRemove) {
+        try {
+            await removeStoredFile(path);
+        } catch (error) {
+            failedFiles.push(path);
+            console.error(
+                "Erro ao eliminar ficheiro:",
+                path,
+                error
+            );
+        }
+    }
+
+    if (failedFiles.length > 0) {
+
+        msg(
+            "O livro foi eliminado da biblioteca, " +
+            "mas alguns ficheiros não foram removidos " +
+            "do armazenamento.",
+            "error"
+        );
+
+    } else {
+
+        msg(
+            "Livro, PDF e capa eliminados com sucesso.",
+            "success"
+        );
+    }
+
+    await loadBooks();
+}
         // ==========================================
     // UNIJ — GESTÃO AVANÇADA DE LIVROS
     // ==========================================
