@@ -1280,55 +1280,97 @@ async function deleteBook(book) {
 
     async function deleteBookCategory(category) {
 
-        if (!confirm(
-            'Eliminar o filtro "' +
-            category.name +
-            '"? Os livros associados ficarão sem categoria.'
-        )) return;
+    if (!category?.id) {
+        msg(
+            "Erro: ID da categoria não encontrado.",
+            "error"
+        );
+        return;
+    }
 
-        const { error: booksError } =
-            await supabaseClient
-                .from("books")
-                .update({ category: null })
-                .eq("category", category.name);
+    try {
 
-        if (booksError) {
+        // Verificar quantos livros utilizam
+        // esta categoria.
+
+        const {
+            count,
+            error: countError
+        } = await supabaseClient
+            .from("books")
+            .select("id", {
+                count: "exact",
+                head: true
+            })
+            .eq("category", category.name);
+
+        if (countError) {
+            throw countError;
+        }
+
+        // Proteger categorias com livros.
+
+        if (count > 0) {
 
             msg(
-                "Erro ao actualizar livros: " +
-                booksError.message,
+                'Não é possível eliminar o filtro "' +
+                category.name + '". ' +
+                'Existem ' + count +
+                ' livro(s) associado(s). ' +
+                'Muda primeiro a categoria desses livros.',
                 "error"
             );
 
             return;
         }
 
-        const { error } =
+        // Confirmar eliminação individual.
+
+        if (!confirm(
+            'Tens a certeza de que pretendes ' +
+            'eliminar o filtro "' +
+            category.name + '"?\n\n' +
+            'Nenhum livro será eliminado.'
+        )) return;
+
+        const { data, error } =
             await supabaseClient
                 .from("book_categories")
                 .delete()
-                .eq("id", category.id);
+                .eq("id", category.id)
+                .select("id");
 
         if (error) {
+            throw error;
+        }
+
+        if (!data?.length) {
 
             msg(
-                "Erro ao eliminar categoria: " +
-                error.message,
+                "A categoria não foi eliminada. " +
+                "Verifica as permissões.",
                 "error"
             );
 
-            await loadBooks();
             return;
         }
 
-        await Promise.all([
-            loadBookCategories(),
-            loadBooks()
-        ]);
+        await loadBookCategories();
 
-        msg("Categoria eliminada.");
+        msg(
+            "Filtro eliminado com sucesso.",
+            "success"
+        );
+
+    } catch (error) {
+
+        msg(
+            "Erro ao eliminar filtro: " +
+            error.message,
+            "error"
+        );
     }
-
+}
     // ==========================================
     // PREPARAR EDIÇÃO DE LIVRO
     // ==========================================
