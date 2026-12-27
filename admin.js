@@ -1248,56 +1248,40 @@ async function addBookCategory() {
     // EDITAR CATEGORIA
     // ==========================================
 
-    async function renameBookCategory(category) {
+    
+async function renameBookCategory(category) {
 
-        const newName = prompt(
-            "Novo nome da categoria:",
-            category.name
-        );
+    const newName = prompt(
+        "Novo nome da categoria:",
+        category.name
+    );
 
-        if (newName === null) return;
+    if (newName === null) return;
 
-        const name = newName.trim();
+    const name = newName.trim().replace(/\s+/g, " ");
 
-        if (!name || name === category.name) {
-            return;
-        }
+    if (!name || name === category.name) {
+        return;
+    }
 
-        // Actualizar primeiro os livros associados.
+    try {
 
-        const { error: booksError } =
-            await supabaseClient
-                .from("books")
-                .update({ category: name })
-                .eq("category", category.name);
-
-        if (booksError) {
-
-            msg(
-                "Erro ao actualizar livros: " +
-                booksError.message,
-                "error"
-            );
-
-            return;
-        }
-
-        const { error } =
-            await supabaseClient
-                .from("book_categories")
-                .update({ name })
-                .eq("id", category.id);
+        const { error } = await supabaseClient
+            .from("book_categories")
+            .update({ name })
+            .eq("id", category.id);
 
         if (error) {
 
-            msg(
-                "Erro ao actualizar categoria: " +
-                error.message,
-                "error"
-            );
+            if (error.code === "23505") {
+                msg(
+                    "Já existe uma categoria com esse nome.",
+                    "error"
+                );
+                return;
+            }
 
-            await loadBooks();
-            return;
+            throw error;
         }
 
         await Promise.all([
@@ -1305,8 +1289,23 @@ async function addBookCategory() {
             loadBooks()
         ]);
 
-        msg("Categoria actualizada.");
+        msg("Categoria actualizada com sucesso.");
+
+    } catch (error) {
+
+        console.error(
+            "Erro ao actualizar categoria:",
+            error
+        );
+
+        msg(
+            "Erro ao actualizar categoria: " +
+            error.message,
+            "error"
+        );
     }
+}
+
 
     // ==========================================
     // ELIMINAR CATEGORIA
