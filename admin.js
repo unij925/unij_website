@@ -1750,10 +1750,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!data?.user) return;
 
-            await Promise.all([
-                loadBookCategories(),
-                refreshAdvancedBooks()
-            ]);
+            await loadBookCategories();
 
         } catch (error) {
 
