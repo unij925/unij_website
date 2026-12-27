@@ -1770,7 +1770,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         bookForm.after(manager);
 
-    
+    }
 
     // ==========================================
     // INICIALIZAR GESTÃO AVANÇADA
