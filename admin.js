@@ -1730,18 +1730,138 @@ async function renameBookCategory(category) {
 
         // Lista de sugestões para categorias.
 
-        const datalist =
-            document.createElement("datalist");
+        // ==========================================
+// UNIJ — SELECÇÃO DE CATEGORIAS EXISTENTES
+// ==========================================
 
-        datalist.id = "unijBookCategoryList";
+const originalBookCategory = $("bookCategory");
 
-        $("bookCategory").setAttribute(
-            "list",
-            datalist.id
-        );
+const categorySelect =
+    document.createElement("select");
 
-        bookForm.appendChild(datalist);
+categorySelect.id = "unijBookCategorySelect";
 
+categorySelect.className =
+    originalBookCategory.className;
+
+categorySelect.required = true;
+
+categorySelect.innerHTML = `
+    <option value="">
+        Seleccionar categoria
+    </option>
+`;
+
+// Preservar o campo original utilizado
+// pelas funções de gravação existentes.
+
+originalBookCategory.hidden = true;
+
+originalBookCategory.required = false;
+
+originalBookCategory.removeAttribute("list");
+
+originalBookCategory.insertAdjacentElement(
+    "afterend",
+    categorySelect
+);
+
+
+// Lista utilizada pelo carregamento
+// de categorias já existente no painel.
+
+const datalist =
+    document.createElement("datalist");
+
+datalist.id = "unijBookCategoryList";
+
+bookForm.appendChild(datalist);
+
+
+// Actualizar a lista suspensa sempre
+// que as categorias forem carregadas.
+
+function refreshBookCategorySelect() {
+
+    const selected =
+        originalBookCategory.value ||
+        categorySelect.value;
+
+    categorySelect.innerHTML = `
+        <option value="">
+            Seleccionar categoria
+        </option>
+    `;
+
+    Array.from(datalist.options)
+        .forEach(option => {
+
+            const name =
+                (option.value || option.textContent)
+                    .trim();
+
+            if (!name) return;
+
+            const exists =
+                Array.from(categorySelect.options)
+                    .some(item =>
+                        item.value.toLowerCase() ===
+                        name.toLowerCase()
+                    );
+
+            if (exists) return;
+
+            const item =
+                document.createElement("option");
+
+            item.value = name;
+            item.textContent = name;
+
+            categorySelect.appendChild(item);
+
+        });
+
+    categorySelect.value = selected;
+
+    if (!categorySelect.value) {
+        originalBookCategory.value = "";
+    }
+
+}
+
+
+// Sincronizar a selecção com o campo
+// utilizado pela gravação do livro.
+
+categorySelect.addEventListener(
+    "change",
+    () => {
+
+        originalBookCategory.value =
+            categorySelect.value;
+
+    }
+);
+
+
+// Detectar alterações na lista carregada
+// pelo sistema de categorias existente.
+
+const categoryObserver =
+    new MutationObserver(
+        refreshBookCategorySelect
+    );
+
+categoryObserver.observe(
+    datalist,
+    {
+        childList: true,
+        subtree: true,
+        attributes: true
+    }
+);
+
+refreshBookCategorySelect();
         // Campo de filtro dos livros.
 
 const filterLabel =
