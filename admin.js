@@ -2121,6 +2121,8 @@ bookForm.append(
             document.createTextNode(
                 " Publicar livro"
             )
+);
+
 // ==========================================
 // UNIJ — CRIAR FILTRO APENAS SE NECESSÁRIO
 // ==========================================
