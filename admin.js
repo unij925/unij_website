@@ -1843,6 +1843,97 @@ categorySelect.addEventListener(
     }
 );
 
+        // ==========================================
+// UNIJ — SELECÇÃO DOS FILTROS DOS LIVROS
+// ==========================================
+
+const bookFilterLabel =
+    document.createElement("label");
+
+bookFilterLabel.htmlFor =
+    "unijBookFilterSelect";
+
+bookFilterLabel.textContent = "Filtro";
+
+newBookCategoryBtn.insertAdjacentElement(
+    "afterend",
+    bookFilterLabel
+);
+
+
+const bookFilterSelect =
+    document.createElement("select");
+
+bookFilterSelect.id =
+    "unijBookFilterSelect";
+
+bookFilterSelect.className =
+    categorySelect.className;
+
+bookFilterSelect.required = true;
+
+bookFilterSelect.innerHTML = `
+    <option value="">
+        Seleccionar filtro
+    </option>
+`;
+
+bookFilterLabel.insertAdjacentElement(
+    "afterend",
+    bookFilterSelect
+);
+
+
+// Carregar filtros registados.
+
+async function loadBookFilters() {
+
+    const selected =
+        bookFilterSelect.value;
+
+    const { data, error } =
+        await supabaseClient
+            .from("book_filters")
+            .select("id, name")
+            .order("name", {
+                ascending: true
+            });
+
+    if (error) {
+
+        console.error(
+            "Erro ao carregar filtros:",
+            error
+        );
+
+        return;
+
+    }
+
+    bookFilterSelect.innerHTML = `
+        <option value="">
+            Seleccionar filtro
+        </option>
+    `;
+
+    (data || []).forEach(filter => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = filter.id;
+
+        option.textContent = filter.name;
+
+        bookFilterSelect.appendChild(option);
+
+    });
+
+    bookFilterSelect.value = selected;
+
+}
+
+loadBookFilters();
 
 // Detectar alterações na lista carregada
 // pelo sistema de categorias existente.
@@ -2030,73 +2121,111 @@ bookForm.append(
             document.createTextNode(
                 " Publicar livro"
             )
+// ==========================================
+// UNIJ — CRIAR FILTRO APENAS SE NECESSÁRIO
+// ==========================================
+
+const newBookFilterBtn =
+    document.createElement("button");
+
+newBookFilterBtn.type = "button";
+
+newBookFilterBtn.textContent =
+    "+ Novo filtro";
+
+newBookFilterBtn.style.marginTop = "10px";
+
+bookFilterSelect.insertAdjacentElement(
+    "afterend",
+    newBookFilterBtn
+);
+
+
+newBookFilterBtn.addEventListener(
+    "click",
+    async () => {
+
+        const entered = prompt(
+            "Nome do novo filtro:"
         );
 
-        bookForm.appendChild(publishedWrap);
+        if (entered === null) return;
 
-        // Cancelar edição.
+        const name = entered
+            .trim()
+            .replace(/\s+/g, " ");
 
-        const cancel =
-            advancedBookButton(
-                "Cancelar edição",
-                resetAdvancedBookForm
+        if (!name) {
+
+            alert("Escreva o nome do filtro.");
+
+            return;
+
+        }
+
+        // Procurar primeiro entre os filtros
+        // já carregados.
+
+        const existing =
+            Array.from(bookFilterSelect.options)
+                .find(option =>
+                    option.textContent
+                        .trim()
+                        .toLocaleLowerCase() ===
+                    name.toLocaleLowerCase()
+                );
+
+        if (existing) {
+
+            bookFilterSelect.value =
+                existing.value;
+
+            alert(
+                "Este filtro já existe. " +
+                "Foi seleccionado automaticamente."
             );
 
-        cancel.id = "unijCancelBookEdit";
+            return;
 
-        bookForm.appendChild(cancel);
+        }
 
-        // Gestão de filtros.
+        newBookFilterBtn.disabled = true;
 
-        const manager =
-            document.createElement("section");
+        try {
 
-        manager.className = "admin-item";
+            const { data, error } =
+                await supabaseClient
+                    .from("book_filters")
+                    .insert({ name })
+                    .select("id, name")
+                    .single();
 
-        manager.style.cssText =
-            "display:block;margin:20px 0;";
+            if (error) throw error;
 
-        const heading =
-            document.createElement("h3");
+            await loadBookFilters();
 
-        heading.textContent =
-            "Gestão de filtros da biblioteca";
+            bookFilterSelect.value = data.id;
 
-        const input =
-            document.createElement("input");
-
-        input.id = "unijNewCategory";
-
-        input.type = "text";
-
-        input.placeholder =
-            "Ex.: Direito Penal";
-
-        const add =
-            advancedBookButton(
-                "Adicionar filtro",
-                addBookCategory,
-                "admin-button"
+            alert(
+                "Filtro criado e seleccionado."
             );
 
-        const list =
-            document.createElement("div");
+        } catch (error) {
 
-        list.id = "unijCategoryManagerList";
+            alert(
+                "Erro ao criar filtro: " +
+                error.message
+            );
 
-        list.style.marginTop = "15px";
+        } finally {
 
-        manager.append(
-            heading,
-            input,
-            add,
-            list
-        );
+            newBookFilterBtn.disabled = false;
 
-        bookForm.after(manager);
+        }
 
     }
-
+);
+    }
     // ==========================================
     // INICIALIZAR GESTÃO AVANÇADA
     // ==========================================
