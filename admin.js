@@ -1862,6 +1862,115 @@ categoryObserver.observe(
 );
 
 refreshBookCategorySelect();
+
+        // ==========================================
+// UNIJ — CRIAR CATEGORIA APENAS SE NECESSÁRIO
+// ==========================================
+
+const newBookCategoryBtn =
+    document.createElement("button");
+
+newBookCategoryBtn.type = "button";
+
+newBookCategoryBtn.textContent =
+    "+ Nova categoria";
+
+newBookCategoryBtn.style.marginTop = "10px";
+
+categorySelect.insertAdjacentElement(
+    "afterend",
+    newBookCategoryBtn
+);
+
+
+newBookCategoryBtn.addEventListener(
+    "click",
+    async () => {
+
+        const entered = prompt(
+            "Nome da nova categoria:"
+        );
+
+        if (entered === null) return;
+
+        const name = entered
+            .trim()
+            .replace(/\s+/g, " ");
+
+        if (!name) {
+            alert("Escreva o nome da categoria.");
+            return;
+        }
+
+        const existing =
+            Array.from(datalist.options)
+                .find(option =>
+                    option.value
+                        .trim()
+                        .toLocaleLowerCase() ===
+                    name.toLocaleLowerCase()
+                );
+
+        // Se já existir, selecciona.
+        // Não cria duplicados.
+
+        if (existing) {
+
+            originalBookCategory.value =
+                existing.value;
+
+            categorySelect.value =
+                existing.value;
+
+            alert(
+                "Esta categoria já existe. " +
+                "Foi seleccionada automaticamente."
+            );
+
+            return;
+
+        }
+
+        newBookCategoryBtn.disabled = true;
+
+        try {
+
+            const { error } =
+                await supabaseClient
+                    .from("book_categories")
+                    .insert({ name });
+
+            if (error) throw error;
+
+            // Recarregar as categorias do painel.
+
+            await loadBookCategories();
+
+            originalBookCategory.value = name;
+
+            refreshBookCategorySelect();
+
+            categorySelect.value = name;
+
+            alert(
+                "Categoria criada e seleccionada."
+            );
+
+        } catch (error) {
+
+            alert(
+                "Erro ao criar categoria: " +
+                error.message
+            );
+
+        } finally {
+
+            newBookCategoryBtn.disabled = false;
+
+        }
+
+    }
+);
         // Campo de filtro dos livros.
 
 const filterLabel =
